@@ -1,0 +1,48 @@
+name: Feature request
+description: Suggest an idea for this project
+title: "[FEA] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report suspected vulnerabilities privately at https://github.com/graphistry/gfql/security/advisories/new.
+        Do not post sensitive details here.
+
+        Use this form for the `gfql` package API, examples, packaging, or integrations.
+        GFQL engine, compiler, optimizer, backend, or PyGraphistry requests belong at
+        https://github.com/graphistry/pygraphistry/issues/new/choose.
+
+        Maintainers turning this request into a contributor-ready task can use the [Contributor-ready task form](https://github.com/graphistry/gfql/issues/new?template=contributor_ready.yml).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: "A clear, concise description, e.g. I am always frustrated when [...]"
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: The solution you would like
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you have considered
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - gfql package API
+        - Examples
+        - Packaging or installation
+        - Documentation
+        - Unsure
+    validations:
+      required: true
