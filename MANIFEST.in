@@ -1,0 +1,5 @@
+include VERSION
+include LICENSE
+include README.md
+include _build_version.py
+include src/gfql/py.typed
