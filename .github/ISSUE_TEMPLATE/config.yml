@@ -1,0 +1,17 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a vulnerability privately
+    url: https://github.com/graphistry/gfql/security/advisories/new
+    about: Keep security reports and sensitive details out of public issues.
+  - name: GFQL engine or PyGraphistry issue
+    url: https://github.com/graphistry/pygraphistry/issues/new/choose
+    about: Report compiler, optimizer, backend, engine, or PyGraphistry API issues there.
+  - name: PyGraphistry documentation
+    url: https://pygraphistry.readthedocs.io/en/latest/gfql/index.html
+    about: Read the GFQL documentation hosted with PyGraphistry.
+  - name: Ask a question or talk an idea over (community Discord)
+    url: https://discord.gg/JAnyW3JqCD
+    about: "Prefer async discussion on the issue; Discord is welcome for faster chat in #general and #gfql."
+  - name: How to contribute
+    url: https://github.com/graphistry/gfql/blob/develop/CONTRIBUTING.md
+    about: The path from claiming an issue to a reviewed pull request.
