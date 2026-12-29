@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  policy:
+    name: PR hygiene and workflow security
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check stable branch hotfix scope
+        if: github.base_ref == 'main'
+        run: |
+          jq -e '.pull_request | (.head.repo.full_name == .base.repo.full_name) and
+            ((.body // "") | test("^Hotfix: [^[:space:]]"; "m"))' "$GITHUB_EVENT_PATH" ||
+            { echo 'Target develop for ordinary changes. Maintainer hotfixes need a Hotfix: reason.'; exit 1; }
+      - name: Check agent instructions and private plan exclusion
+        run: |
+          test -s .agents/skills/plan/SKILL.md
+          git check-ignore -q plans/example/plan.md
+          test -z "$(git ls-files -- plans/)"
+      - name: Lint workflows
+        run: |
+          go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 -shellcheck=
+          pipx run --spec zizmor==1.34.0 zizmor --offline --min-severity medium .github/workflows
+
+  dependencies:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+
+  analyze:
+    name: CodeQL (${{ matrix.language }})
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: /language:${{ matrix.language }}
+
+  required:
+    name: ci-required
+    if: always()
+    needs: [policy, dependencies, analyze]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require success from every applicable job
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          jq -e --arg event "$GITHUB_EVENT_NAME" 'to_entries | all(
+            if .key == "dependencies" and $event == "push"
+            then .value.result == "skipped"
+            else .value.result == "success" end
+          )' <<< "$RESULTS"

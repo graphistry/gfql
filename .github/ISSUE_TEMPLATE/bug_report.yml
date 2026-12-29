@@ -1,0 +1,67 @@
+name: Bug report
+description: Something does not work as documented
+title: "[BUG] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report suspected vulnerabilities privately at https://github.com/graphistry/gfql/security/advisories/new.
+        Do not post sensitive details here.
+
+        Use this form for the `gfql` package API, examples, packaging, or integrations.
+        For GFQL engine, compiler, optimizer, backend, or PyGraphistry issues, use
+        https://github.com/graphistry/pygraphistry/issues/new/choose.
+        Do not include secrets, access tokens, or private data.
+
+        Maintainers turning this report into a contributor-ready task can use the [Contributor-ready task form](https://github.com/graphistry/gfql/issues/new?template=contributor_ready.yml).
+  - type: textarea
+    id: describe
+    attributes:
+      label: Describe the bug
+      description: One to three sentences is fine.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: To reproduce
+      description: Code, including data, that can be run without editing. We should be able to paste it into a notebook.
+      render: python
+      placeholder: |
+        import pandas as pd
+        from gfql import Graph
+        ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: The error message or wrong result.
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: "OS, `pip show gfql graphistry`, Python version, and dataframe engine and version (pandas or Polars)."
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - gfql package API
+        - Examples
+        - Packaging or installation
+        - Documentation
+        - Unsure
+    validations:
+      required: true
