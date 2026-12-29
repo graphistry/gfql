@@ -1,0 +1,73 @@
+"""Use the PyGraphistry GFQL subtree as this site's Sphinx root."""
+import sys
+from pathlib import Path
+
+from docutils import nodes
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "_ext"))
+
+project = "GFQL"
+copyright = "2025, Graphistry"
+author = "Graphistry"
+root_doc = "gfql/index"
+extensions = ["myst_parser", "nbsphinx", "sphinx_copybutton", "sphinx.ext.graphviz", "gfql_bench"]
+nbsphinx_execute = "never"
+html_theme = "sphinx_rtd_theme"
+html_title = "GFQL documentation"
+html_static_path = ["static"]
+
+ENGINE = "https://pygraphistry.readthedocs.io/en/latest/"
+LABELS = {
+    "10min-pygraphistry": ("10min", "10 Minutes to PyGraphistry"),
+    "10min-viz": ("visualization/10min", "Visualization quickstart"),
+    "community": ("community", "Community"),
+    "graphblas": ("api/plugins/compute/graphblas", "GraphBLAS"),
+    "rapids-version-support": ("install/extended", "RAPIDS version support"),
+}
+
+
+def external_reference(app, env, node, content):
+    """Keep links outside the GFQL tree on their original site."""
+    target = node["reftarget"]
+    if node["reftype"] == "ref" and target in LABELS:
+        path, title = LABELS[target]
+        url = f"{ENGINE}{path}.html#{target}"
+    elif node["reftype"] == "doc" and target.startswith(
+        ("/api/", "../api/", "../install/", "/visualization/", "../demos/", "/CONTRIBUTING")
+    ):
+        path = target.removeprefix("../").lstrip("/")
+        title = path.removesuffix("/index").replace("_", " ")
+        url = f"{ENGINE}{path}.html"
+    else:
+        return None
+    link = nodes.reference("", "", refuri=url)
+    link += content if node["refexplicit"] else nodes.Text(title)
+    return link
+
+
+def adapt_shared_pages(app, docname, source):
+    if docname == "gfql/datetime_filtering":
+        for page in ("chain", "predicates"):
+            source[0] = source[0].replace(f"](../api/gfql/{page}.rst)", f"]({ENGINE}api/gfql/{page}.html)")
+    if docname == root_doc:
+        title, text = source[0].split("\n\n", 1)
+        source[0] = title + """
+
+.. image:: _static/gfql-mascot.png
+   :alt: GFQL mascot
+   :width: 200px
+   :align: center
+
+.. toctree::
+   :maxdepth: 1
+   :caption: Python package
+
+   Standalone quickstart </quickstart>
+   hop_bounds
+
+""" + text
+
+
+def setup(app):
+    app.connect("source-read", adapt_shared_pages)
+    app.connect("missing-reference", external_reference)
