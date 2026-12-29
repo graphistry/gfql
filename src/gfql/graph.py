@@ -1,7 +1,7 @@
 """Thin standalone Graph wrapper around one PyGraphistry graph."""
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Optional, Union, cast
+from typing import TYPE_CHECKING, Any, Optional, Protocol, Sized, Union, runtime_checkable
 
 from . import _native
 
@@ -18,12 +18,18 @@ else:
     GFQLQuery = Any
 
 
-def _require_frame(frame: object, name: str) -> None:
-    if frame is None or not hasattr(frame, "columns"):
+@runtime_checkable
+class _HasColumns(Protocol):
+    @property
+    def columns(self) -> Sized: ...
+
+
+def _require_frame(frame: Frame, name: str) -> None:
+    if not isinstance(frame, _HasColumns):
         raise TypeError(f"{name} must be a dataframe-like object")
 
 
-def _require_binding(value: object, name: str) -> None:
+def _require_binding(value: str, name: str) -> None:
     if not isinstance(value, str) or not value:
         raise ValueError(f"{name} binding must be a non-empty string")
 
@@ -57,19 +63,19 @@ class Graph:
 
     def to_graphistry(self) -> NativeGraph:
         """Return the wrapped PyGraphistry graph itself."""
-        return cast(NativeGraph, self._native)
+        return self._native
 
     @property
     def nodes(self) -> Optional[Frame]:
         """Return the borrowed nodes frame."""
-        return cast(Optional[Frame], _native.nodes_frame(self._native))
+        return _native.nodes_frame(self._native)
 
     @property
     def edges(self) -> Optional[Frame]:
         """Return the borrowed edges frame."""
-        return cast(Optional[Frame], _native.edges_frame(self._native))
+        return _native.edges_frame(self._native)
 
-    def gfql(self, query: GFQLQuery, **options: Any) -> Graph:
+    def gfql(self, query: GFQLQuery, **options: object) -> Graph:  # hygiene-ok: pass through engine kwargs
         """Run a local GFQL query and wrap the resulting graph."""
         return Graph.from_graphistry(_native.run_gfql(self._native, query, options))
 

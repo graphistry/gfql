@@ -200,6 +200,15 @@ def test_from_graphistry_rejects_other_objects() -> None:
         Graph.from_graphistry(cast(Any, object()))
 
 
+def test_rejects_non_callable_graph_methods() -> None:
+    class InvalidGraph:
+        _nodes = _edges = None
+        gfql = get_degrees = "not callable"
+
+    with pytest.raises(TypeError, match="PyGraphistry"):
+        Graph.from_graphistry(cast(Any, InvalidGraph()))
+
+
 def test_constructor_validation() -> None:
     nodes, edges = _frames("pandas")
     with pytest.raises(ValueError, match="node"):
