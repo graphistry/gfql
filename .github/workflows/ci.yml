@@ -13,6 +13,31 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  docs:
+    name: Sphinx HTML
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r docs/requirements.txt
+      - run: sudo apt-get update && sudo apt-get install -y pandoc graphviz
+      - run: bash docs/prepare.sh
+      - name: Build and verify shared documentation
+        run: |
+          out="$RUNNER_TEMP/gfql-html"
+          python -m sphinx -W -b html build/source "$out"
+          grep -q 'gfql/index.html' "$out/index.html"
+          grep -q 'gfql-mascot.png' "$out/gfql/index.html"
+          test -s "$out/quickstart.html"
+          test -s "$out/gfql/hop_bounds.html"
+          test -s "$out/gfql/indexing_examples.html"
+          test -s "$out/_static/gfql/gfql_sample_graph.svg"
+
   test:
     name: Python ${{ matrix.python }}
     strategy:
@@ -148,7 +173,7 @@ jobs:
   required:
     name: ci-required
     if: always()
-    needs: [test, policy, dependencies, analyze]
+    needs: [docs, test, policy, dependencies, analyze]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
