@@ -67,10 +67,10 @@ jobs:
         run: python -m pip check
       - name: Lint
         if: matrix.python == '3.12'
-        run: ruff check .
+        run: python -m ruff check .
       - name: Type check
         if: matrix.python == '3.12'
-        run: mypy src
+        run: python -m mypy src
       - name: Verify the installed public typing contract
         if: matrix.python == '3.12'
         working-directory: ${{ runner.temp }}
@@ -84,7 +84,7 @@ jobs:
               return graph.get_degrees(col="degree")
           '
       - name: Test
-        run: pytest -q
+        run: python -m pytest -q
       - name: Run installed examples from neutral cwd
         env:
           RUN_POLARS: ${{ matrix.python != '3.8' }}

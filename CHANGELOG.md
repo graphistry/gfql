@@ -12,6 +12,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- Support `polars.LazyFrame` inputs in `Graph` tests and CI alongside pandas and eager Polars, add opt-in `pytest -m gpu` tests for `cuDF` and `polars-gpu`, and tighten `Graph` / `Graph.from_graphistry` runtime validation to real dataframe and `PlotterBase` types.
 - Construct a local `Graph` from dataframes, run Cypher or native GFQL queries,
   and read the result frames. See the [pandas](examples/quickstart.py) and
   [Polars](examples/quickstart_polars.py) examples.
