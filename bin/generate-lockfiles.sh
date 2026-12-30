@@ -57,12 +57,15 @@ for profile in $PROFILES; do
                 -o "${OUTPUT_DIR}/zizmor-py3.12.lock"
             ;;
         test-py38)
-            "$UV_BIN" pip compile pyproject.toml requirements/test-py3.8.in \
-                --python-version 3.8 \
-                --generate-hashes \
-                "${EXCLUDE_ARGS[@]}" \
-                --exclude-newer-package graphistry=false \
-                -o "${OUTPUT_DIR}/test-py3.8.lock"
+            # Python 3.8 tests the universal wheel built on 3.12 (setuptools>=77 requires >=3.9).
+            gfql_ver=$(tr -d '[:space:]' < VERSION)
+            printf 'graphistry==%s\n' "$gfql_ver" | cat - requirements/test-py3.8.in | \
+                "$UV_BIN" pip compile - \
+                    --python-version 3.8 \
+                    --generate-hashes \
+                    "${EXCLUDE_ARGS[@]}" \
+                    --exclude-newer-package graphistry=false \
+                    -o "${OUTPUT_DIR}/test-py3.8.lock"
             ;;
         test)
             for ver in $VERSIONS; do
