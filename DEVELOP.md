@@ -53,7 +53,7 @@ On Windows, create the environment with `py -3.12 -m venv .venv` and activate it
 with `.\.venv\Scripts\Activate.ps1` in PowerShell. The remaining Python commands work
 in that shell. Both examples run locally without credentials. Expect targets
 `b` and `c`, with degree 2 for `a` and 1 each for `b` and `c`. In Graphistry
-0.63.2 the Polars example returns pandas nodes for degrees.
+0.63.3 the Polars example returns pandas nodes for degrees.
 
 Before pushing, run these checks from the same environment (using `python -m` avoids stale global launchers on `PATH`):
 

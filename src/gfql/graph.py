@@ -100,7 +100,7 @@ class Graph:
         """Return a new graph whose nodes include degree columns.
 
         Backend follows PyGraphistry's get_degrees() resolution; on pinned
-        PyGraphistry 0.63.2 a Polars graph yields a pandas nodes frame.
+        PyGraphistry 0.63.3 a Polars graph yields a pandas nodes frame.
         """
         result = _native.run_get_degrees(self._native, col, degree_in, degree_out)
         return Graph.from_graphistry(result)

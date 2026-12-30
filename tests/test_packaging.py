@@ -23,7 +23,8 @@ def test_version_normalization_and_dependencies() -> None:
     assert normalize_version(" 0.63.02 ") == "0.63.2"
     assert normalize_version("0.63.2+paired.1") == "0.63.2+paired.1"
     assert normalize_version(" 0.64.0rc1 ") == "0.64.0rc1"
-    assert release_version() == "0.63.2"
+    expected_version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+    assert release_version() == expected_version
 
     assert release_version(environ={VERSION_OVERRIDE_ENV: "0.64.00+paired.1"}) == "0.64.0+paired.1"
     for invalid in ("not a version", "  "):
@@ -74,7 +75,8 @@ def test_build_pair(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     project = ProjectBuilder(str(ROOT))
     original = (ROOT / "VERSION").read_bytes()
     monkeypatch.delenv(VERSION_OVERRIDE_ENV, raising=False)
-    _check_wheel(project.build("wheel", str(tmp_path)), "0.63.2")
+    expected_version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+    _check_wheel(project.build("wheel", str(tmp_path)), expected_version)
     version = "0.64.0+paired.2"
     monkeypatch.setenv(VERSION_OVERRIDE_ENV, version)
     _check_wheel(project.build("editable", str(tmp_path)), version, editable=True)

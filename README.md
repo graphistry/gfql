@@ -2,17 +2,17 @@
 
 <img align="right" width="165" src="https://raw.githubusercontent.com/graphistry/pygraphistry/3788aea923973c8b41eda48c7340fbbe46cce9ec/docs/source/gfql/_static/gfql-mascot.png" alt="GFQL mascot">
 
-[![CI](https://github.com/graphistry/gfql/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/graphistry/gfql/actions/workflows/ci.yml?query=branch%3Adevelop)
+[![CI](https://github.com/graphistry/gfql/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/graphistry/gfql/actions/workflows/ci.yml?query=branch%3Amain)
 [![License](https://img.shields.io/badge/License-BSD--3--Clause-blue.svg)](LICENSE)
-[![GFQL docs](https://img.shields.io/badge/docs-GFQL-blue.svg)](https://pygraphistry.readthedocs.io/en/latest/gfql/index.html)
+[![GFQL docs](https://img.shields.io/badge/docs-GFQL-blue.svg)](https://gfql.readthedocs.io/en/latest/)
 [![Graphistry Discord](https://img.shields.io/badge/Discord-Graphistry%20chat-5865F2.svg?logo=discord&logoColor=white)](https://discord.gg/JAnyW3JqCD)
 
 **Query graphs directly in pandas and Polars.** Start with two dataframes, one
 for nodes and one for edges. Write Cypher or compose a traversal in Python,
 then use the results in your next dataframe operation.
 
-[Explore the guide](https://pygraphistry.readthedocs.io/en/latest/gfql/about.html) ·
-[Compare SQL, Cypher and GFQL](https://pygraphistry.readthedocs.io/en/latest/gfql/translate.html)
+[Explore the guide](https://gfql.readthedocs.io/en/latest/gfql/about.html) ·
+[Compare SQL, Cypher and GFQL](https://gfql.readthedocs.io/en/latest/gfql/translate.html)
 
 ## Try it locally
 
@@ -42,7 +42,7 @@ the target IDs. The Python traversal returns the matching edges.
 ### Working with PyGraphistry
 
 The standalone package pairs with [PyGraphistry](https://github.com/graphistry/pygraphistry)
-for query execution. This checkout pins `graphistry==0.63.2`. Use PyGraphistry
+for query execution. This checkout pins `graphistry==0.63.3`. Use PyGraphistry
 directly for visualization, uploads and remote queries.
 
 `Graph` stores one native PyGraphistry graph. Use `Graph.from_graphistry()` and
@@ -67,7 +67,7 @@ PyGraphistry AST objects.
 `gfql()` preserves the backend of the bound frames when called with an explicit engine; for
 example, `engine="polars"` on Polars inputs returns Polars frames. `get_degrees()` has no
 engine argument and follows PyGraphistry's legacy input-format resolution: on pinned
-PyGraphistry 0.63.2, a Polars graph returns a pandas nodes frame. `Graph.get_degrees()`
+PyGraphistry 0.63.3, a Polars graph returns a pandas nodes frame. `Graph.get_degrees()`
 returns that result unchanged.
 
 ## What is GFQL?
@@ -106,8 +106,8 @@ ideas, [search or open an issue](https://github.com/graphistry/gfql/issues).
 - [Develop GFQL](DEVELOP.md) — set up the package, trace a query and test a sibling PyGraphistry checkout.
 - [Contribute](CONTRIBUTING.md) — report problems and prepare a pull request.
 
-- [SQL/Cypher/GFQL Translation Guide](https://pygraphistry.readthedocs.io/en/latest/gfql/translate.html) - Compare GFQL with SQL and Cypher query languages
-- [GFQL Documentation](https://pygraphistry.readthedocs.io/en/latest/gfql/overview.html) - Complete guide in the PyGraphistry Read the Docs
+- [SQL/Cypher/GFQL Translation Guide](https://gfql.readthedocs.io/en/latest/gfql/translate.html) - Compare GFQL with SQL and Cypher query languages
+- [GFQL Documentation](https://gfql.readthedocs.io/en/latest/) - Standalone GFQL Read the Docs site
 - [PyGraphistry GitHub Repository](https://github.com/graphistry/pygraphistry) - Main project repository with GFQL implementation
 - [Contributing to GFQL](https://github.com/graphistry/pygraphistry/blob/master/CONTRIBUTING.md#contributing-to-gfql) - Public contributions and our approach to testing and research collaboration.
 - [2B Edge Graph GPU Result](https://www.linkedin.com/posts/graphistry_at-graph-the-planet-2025-we-showed-gfql-activity-7341259182924304385-F8XF?utm_source=share&utm_medium=member_android&rcm=ACoAAAPO5vIBimmdPlYKpPDVS8xKMWdcgjz403A) - 2025 LinkedIn post about GFQL's 2 billion edge graph GPU performance

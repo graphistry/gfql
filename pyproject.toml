@@ -22,7 +22,7 @@ classifiers = [
 [project.urls]
 Homepage = "https://github.com/graphistry/gfql"
 Repository = "https://github.com/graphistry/gfql"
-Documentation = "https://pygraphistry.readthedocs.io/en/latest/gfql/index.html"
+Documentation = "https://gfql.readthedocs.io/en/latest/"
 Issues = "https://github.com/graphistry/gfql/issues"
 
 [tool.setuptools.packages.find]
