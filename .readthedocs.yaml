@@ -17,6 +17,11 @@ build:
       #   PROFILES=rtd ./bin/generate-lockfiles.sh
       - $READTHEDOCS_VIRTUALENV_PATH/bin/python -m pip install --disable-pip-version-check --no-cache-dir --require-hashes --no-deps -r requirements/uv.lock
       - $READTHEDOCS_VIRTUALENV_PATH/bin/uv pip install --python "$READTHEDOCS_VIRTUALENV_PATH/bin/python" --require-hashes -r requirements/rtd-py3.12.lock
+    build:
+      html:
+        # Run Sphinx serially (no -j auto) because upstream gfql_bench does not
+        # declare parallel_read_safe; keep -W so all real warnings stay fatal.
+        - $READTHEDOCS_VIRTUALENV_PATH/bin/python -m sphinx -T -W --keep-going -b html -d build/doctrees build/source $READTHEDOCS_OUTPUT/html
 
 sphinx:
   configuration: build/source/conf.py

@@ -89,3 +89,4 @@ def adapt_shared_pages(app, docname, source):
 def setup(app):
     app.connect("source-read", adapt_shared_pages)
     app.connect("missing-reference", external_reference)
+    return {"parallel_read_safe": True, "parallel_write_safe": True}
