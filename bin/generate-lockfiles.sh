@@ -79,8 +79,24 @@ for profile in $PROFILES; do
                     -o "${OUTPUT_DIR}/test-py${ver}.lock"
             done
             ;;
+        plugins)
+            for ver in $VERSIONS; do
+                "$UV_BIN" pip compile pyproject.toml \
+                    --extra test \
+                    --extra polars \
+                    --extra graphblas \
+                    --extra igraph \
+                    --extra networkx \
+                    --extra networkit \
+                    --python-version "$ver" \
+                    --generate-hashes \
+                    "${EXCLUDE_ARGS[@]}" \
+                    --exclude-newer-package graphistry=false \
+                    -o "${OUTPUT_DIR}/plugins-py${ver}.lock"
+            done
+            ;;
         *)
-            echo "Unknown profile: $profile (expected rtd, zizmor, test, or test-py38)" >&2
+            echo "Unknown profile: $profile (expected uv, rtd, zizmor, test, test-py38, or plugins)" >&2
             exit 2
             ;;
     esac

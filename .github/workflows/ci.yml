@@ -141,6 +141,31 @@ jobs:
             python -I "$GITHUB_WORKSPACE/examples/quickstart_polars.py"
           fi
 
+  plugins:
+    name: Plugins (Python 3.12)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install locked plugin dependencies and package
+        env:
+          COOLDOWN_DAYS: ${{ inputs.cooldown_days || '6' }}
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --no-cache-dir --require-hashes --no-deps -r requirements/uv.lock
+          OUTPUT_DIR="$RUNNER_TEMP/locks" PROFILES=plugins VERSIONS=3.12 ./bin/generate-lockfiles.sh
+          uv pip install --system --python "$(command -v python)" --require-hashes -r "$RUNNER_TEMP/locks/plugins-py3.12.lock"
+          uv pip install --system --python "$(command -v python)" --no-deps --no-build-isolation .
+      - name: Verify installed environment
+        run: python -m pip check
+      - name: Run plugin integration tests
+        run: python -m pytest -q -m plugins tests/test_plugins.py
+
   policy:
     name: PR hygiene and workflow security
     runs-on: ubuntu-24.04
@@ -238,7 +263,7 @@ jobs:
   required:
     name: ci-required
     if: always()
-    needs: [docs, test, policy, dependencies, analyze]
+    needs: [docs, test, plugins, policy, dependencies, analyze]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:

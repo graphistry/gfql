@@ -2,27 +2,60 @@
 
 <img align="right" width="165" src="https://raw.githubusercontent.com/graphistry/pygraphistry/3788aea923973c8b41eda48c7340fbbe46cce9ec/docs/source/gfql/_static/gfql-mascot.png" alt="GFQL mascot">
 
+[![PyPI](https://img.shields.io/pypi/v/gfql.svg)](https://pypi.org/project/gfql/)
+[![Python](https://img.shields.io/pypi/pyversions/gfql.svg)](https://pypi.org/project/gfql/)
 [![CI](https://github.com/graphistry/gfql/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/graphistry/gfql/actions/workflows/ci.yml?query=branch%3Amain)
-[![License](https://img.shields.io/badge/License-BSD--3--Clause-blue.svg)](LICENSE)
 [![GFQL docs](https://img.shields.io/badge/docs-GFQL-blue.svg)](https://gfql.readthedocs.io/en/latest/)
+[![License](https://img.shields.io/badge/License-BSD--3--Clause-blue.svg)](https://github.com/graphistry/gfql/blob/main/LICENSE)
 [![Graphistry Discord](https://img.shields.io/badge/Discord-Graphistry%20chat-5865F2.svg?logo=discord&logoColor=white)](https://discord.gg/JAnyW3JqCD)
 
-**Query graphs directly in pandas and Polars.** Start with two dataframes, one
-for nodes and one for edges. Write Cypher or compose a traversal in Python,
-then use the results in your next dataframe operation.
+**Query graphs directly in pandas, Polars, and cuDF.** Start with two dataframes,
+one for nodes and one for edges. Run Cypher or Python graph traversals, then pass
+the result frames straight to your next dataframe operation.
 
-[Explore the guide](https://gfql.readthedocs.io/en/latest/gfql/about.html) ·
-[Compare SQL, Cypher and GFQL](https://gfql.readthedocs.io/en/latest/gfql/translate.html)
+[GFQL guide](https://gfql.readthedocs.io/en/latest/gfql/about.html) ·
+[Quickstart](https://gfql.readthedocs.io/en/latest/quickstart.html) ·
+[Compare SQL, Cypher, and GFQL](https://gfql.readthedocs.io/en/latest/gfql/translate.html)
 
-## Try it locally
-
-Install from a checkout of this repository while the first release is in preparation.
+## Install
 
 ```bash
-python -m pip install .
-# Or with Polars support:
-python -m pip install '.[polars]'
+# pip
+pip install gfql
+pip install "gfql[polars]"
+
+# uv
+uv add gfql
+uv add "gfql[polars]"
 ```
+
+### Optional algorithm plugins
+
+Install forwarded extras to run `CALL graphistry.<backend>.*` algorithms directly
+inside GFQL queries:
+
+```bash
+pip install "gfql[graphblas,igraph,networkx,networkit]"
+# or with uv:
+uv add "gfql[graphblas,igraph,networkx,networkit]"
+```
+
+### NVIDIA GPU (`cuDF` and `polars-gpu`)
+
+On CUDA systems, install [NVIDIA RAPIDS](https://docs.rapids.ai/install/) alongside
+`gfql` (or run inside a RAPIDS container):
+
+```bash
+pip install --extra-index-url=https://pypi.nvidia.com \
+  "gfql[polars]" cudf-cu12 cudf-polars-cu12 cugraph-cu12
+```
+
+`Graph` accepts `cudf.DataFrame` (`engine="cudf"`) and `polars.DataFrame` /
+`polars.LazyFrame` (`cudf_polars` GPU execution).
+
+## Quickstart
+
+### Pandas
 
 ```python
 import pandas as pd
@@ -31,84 +64,74 @@ from gfql import Graph, e_forward, n
 nodes = pd.DataFrame({"id": ["a", "b", "c"]})
 edges = pd.DataFrame({"src": ["a", "a"], "dst": ["b", "c"]})
 g = Graph(nodes=nodes, edges=edges, node="id", source="src", destination="dst")
+
 print(g.gfql("MATCH (a)-[r]->(b) RETURN b.id AS target").nodes)
 print(g.gfql([n({"id": "a"}), e_forward(), n()]).edges)
 print(g.get_degrees().nodes)
 ```
 
-In this graph both edges start at `a` and lead to `b` and `c`. The Cypher query returns
-the target IDs. The Python traversal returns the matching edges.
+Both edges start at `a` and reach `b` and `c`. The Cypher query returns the
+target IDs. The Python traversal returns the matching edges. `get_degrees()` adds
+degree columns to the nodes frame.
 
-### Working with PyGraphistry
+### Polars
 
-The standalone package pairs with [PyGraphistry](https://github.com/graphistry/pygraphistry)
-for query execution. This checkout pins `graphistry==0.63.3`. Use PyGraphistry
-directly for visualization, uploads and remote queries.
+```python
+import polars as pl
+from gfql import Graph, e_forward, n
 
-`Graph` stores one native PyGraphistry graph. Use `Graph.from_graphistry()` and
-`to_graphistry()` to wrap and unwrap it, `gfql(query, **options)` to run a local query
-with PyGraphistry's options and engine semantics, and `get_degrees()` to compute degree
-columns. `n`, `e`, `e_forward`, `e_reverse`, `e_undirected`, and `Chain` are the original
-PyGraphistry AST objects.
+nodes = pl.DataFrame({"id": ["a", "b", "c"]})
+edges = pl.DataFrame({"src": ["a", "a"], "dst": ["b", "c"]})
+g = Graph(nodes=nodes, edges=edges, node="id", source="src", destination="dst")
 
-### Frame ownership and mutation
+print(g.gfql("MATCH (a)-[r]->(b) RETURN b.id AS target", engine="polars").nodes)
+print(g.gfql([n({"id": "a"}), e_forward(), n()], engine="polars").edges)
+print(g.get_degrees().nodes)
+```
 
-- `Graph` borrows the `nodes` and `edges` frames at construction: it does not copy them on
-  construction, and the `nodes` and `edges` properties return those borrowed input frames.
-- `gfql()` and `get_degrees()` return new `Graph` wrappers and leave the source graph
-  unchanged. They return new frames; PyGraphistry may copy, coerce, or materialize those
-  frames depending on the engine and query, so do not assume result frames share storage
-  with the inputs.
-- PyGraphistry treats bound frames as immutable. Mutating them in place is unsupported
-  and can invalidate cached or indexed state; rebind fresh frames instead.
+`Graph` also accepts `polars.LazyFrame` inputs.
 
-### Backends and degree output
+## Working with PyGraphistry
 
-`gfql()` preserves the backend of the bound frames when called with an explicit engine; for
-example, `engine="polars"` on Polars inputs returns Polars frames. `get_degrees()` has no
-engine argument and follows PyGraphistry's legacy input-format resolution: on pinned
-PyGraphistry 0.63.3, a Polars graph returns a pandas nodes frame. `Graph.get_degrees()`
-returns that result unchanged.
+The `gfql` package pairs with the matching version of
+[PyGraphistry](https://github.com/graphistry/pygraphistry) for query execution.
+Most GFQL language guides, algorithm docs, and connector tutorials live in
+PyGraphistry and publish together at
+[gfql.readthedocs.io](https://gfql.readthedocs.io/en/latest/).
 
-## What is GFQL?
+`Graph` wraps one PyGraphistry graph:
 
-GFQL (Graph dataFrame Query Language) is an open-source embeddable graph query language for data scientists, analysts, and developers working with graph data. It combines the expressiveness of graph analytics with the performance of modern dataframe operations, enabling native in-memory large-scale columnar computing on graph structures. GFQL makes it easy to wrangle, transform, and analyze graph data using familiar dataframe-style operations while leveraging GPU acceleration for processing graphs with billions of edges.
+- `Graph.from_graphistry(g)` and `graph.to_graphistry()` convert between `Graph`
+  and a PyGraphistry `Plottable` without copying data.
+- `graph.gfql(query, **options)` runs a local Cypher or Python GFQL query with
+  PyGraphistry's engine options.
+- `graph.get_degrees()` returns a new `Graph` whose nodes frame includes degree
+  columns.
+- `n`, `e`, `e_forward`, `e_reverse`, `e_undirected`, and `Chain` are re-exported
+  directly from PyGraphistry.
 
-**GFQL enables graph wrangling without requiring a graph database.** You can separate your storage tier (SQL databases, files, data lakes, or graph databases) from how your application or cluster handles graph operations like shaping, cleaning, pattern searching, algorithmic enrichments, and visualization. Work directly with your existing data infrastructure.
+### Frame ownership and backends
 
-GFQL is trusted by banks, startups, security teams, and every Graphistry user for mission-critical graph analytics and investigation workflows.
+- `Graph` borrows the input `nodes` and `edges` frames without copying them.
+  Treat bound frames as immutable and rebind fresh frames instead of mutating
+  them in place.
+- `gfql()` and `get_degrees()` return new `Graph` wrappers and leave the input
+  graph unchanged.
+- `gfql()` preserves the backend of the bound frames when you pass an explicit
+  engine such as `engine="polars"` or `engine="cudf"`. `get_degrees()` follows
+  PyGraphistry's backend resolution and currently returns a pandas nodes frame
+  even for Polars inputs.
 
-## Top Features
+## Community and docs
 
-- **Embeddable Graph Queries**: Write expressive graph traversals and pattern matching queries that can be embedded directly in your Python workflows
-- **Dataframe-Native Operations**: Leverage familiar dataframe APIs ([Pandas](https://pandas.pydata.org/), cuDF, [Apache Arrow](https://arrow.apache.org/)) for graph computations with seamless integration. Apache Arrow provides faster & safer data that works with most DBs and data platforms
-- **GPU-Accelerated Performance**: Process massive graphs with billions of edges using GPU acceleration for unprecedented speed. Part of the [NVIDIA Rapids](https://rapids.ai/) ecosystem for vectorized GPU columnar engine mode on GPUs
-- **Columnar Computing**: Efficient in-memory columnar storage and operations optimized for modern analytics workloads. Vectorized CPU columnar engine mode on CPUs via [Pandas](https://pandas.pydata.org/) and GPU mode via [NVIDIA Rapids](https://rapids.ai/)
-- **Open Source & Extensible**: Fully open source with extensible architecture for custom graph operations and integrations
-- **Rich Connector Ecosystem**: Seamlessly integrate with your existing data infrastructure without requiring a graph database:
-
-  | Category | Connector Tutorials |
-  |----------|---------------------|
-  | **Data Platforms, SQL & Logs** | <a href="https://pygraphistry.readthedocs.io/en/latest/demos/demos_databases_apis/databricks_pyspark/graphistry-notebook-dashboard.html"><img src="https://img.shields.io/badge/Databricks-FF3621?style=flat&logo=databricks&logoColor=white"></a> <a href="https://pygraphistry.readthedocs.io/en/latest/demos/demos_databases_apis/splunk/splunk_demo_public.html"><img src="https://img.shields.io/badge/Splunk-000000?style=flat&logo=splunk&logoColor=white"></a> <a href="https://pygraphistry.readthedocs.io/en/latest/demos/demos_databases_apis/sql/postgres.html"><img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat&logo=postgresql&logoColor=white"></a> <a href="https://pygraphistry.readthedocs.io/en/latest/demos/demos_databases_apis/microsoft/kusto/graphistry_ADX_kusto_demo.html"><img src="https://img.shields.io/badge/Azure_Data_Explorer_(Kusto)-0078D4?style=flat&logo=microsoftazure&logoColor=white"></a> <a href="https://pygraphistry.readthedocs.io/en/latest/demos/demos_databases_apis/spanner/google_spanner_finance_graph.html"><img src="https://img.shields.io/badge/Google_Cloud_Spanner-4285F4?style=flat&logo=googlecloud&logoColor=white"></a> <a href="https://pygraphistry.readthedocs.io/en/latest/demos/upload_csv_miniapp.html"><img src="https://img.shields.io/badge/CSV-217346?style=flat&logo=microsoftexcel&logoColor=white"></a> <a href="https://pygraphistry.readthedocs.io/en/latest/gfql/loading_graph_data.html"><img src="https://img.shields.io/badge/Parquet-50ABF1?style=flat&logo=apache&logoColor=white"></a> |
-  | **Graph Databases** | <a href="https://pygraphistry.readthedocs.io/en/latest/demos/demos_databases_apis/neo4j/official/graphistry_bolt_tutorial_public.html"><img src="https://img.shields.io/badge/Neo4j-4581C3?style=flat&logo=neo4j&logoColor=white"></a> <a href="https://pygraphistry.readthedocs.io/en/latest/demos/demos_databases_apis/neptune/neptune_cypher_viz_using_bolt.html"><img src="https://img.shields.io/badge/Amazon_Neptune-FF9900?style=flat&logo=amazonaws&logoColor=white"></a> <a href="https://pygraphistry.readthedocs.io/en/latest/demos/demos_databases_apis/tigergraph/tigergraph_pygraphistry_bindings.html"><img src="https://img.shields.io/badge/TigerGraph-FF6600?style=flat"></a> <a href="https://pygraphistry.readthedocs.io/en/latest/demos/demos_databases_apis/arango/arango_tutorial.html"><img src="https://img.shields.io/badge/ArangoDB-DDE072?style=flat&logo=arangodb&logoColor=black"></a> <a href="https://github.com/graphistry/pygraphistry/blob/develop/demos/demos_databases_apis/memgraph/visualizing_iam_dataset.ipynb"><img src="https://img.shields.io/badge/Memgraph-DD2222?style=flat"></a> |
-  | **Python Tools & Libraries** | <a href="https://pygraphistry.readthedocs.io/en/latest/demos/demos_databases_apis/gpu_rapids/part_i_cpu_pandas.html"><img src="https://img.shields.io/badge/Pandas-150458?style=flat&logo=pandas&logoColor=white"></a> <a href="https://pygraphistry.readthedocs.io/en/latest/performance.html"><img src="https://img.shields.io/badge/Apache_Arrow-000000?style=flat&logo=apachearrow&logoColor=white"></a> <a href="https://pygraphistry.readthedocs.io/en/latest/demos/demos_databases_apis/gpu_rapids/cugraph.html"><img src="https://img.shields.io/badge/NVIDIA_RAPIDS-76B900?style=flat&logo=nvidia&logoColor=white"></a> <a href="https://pygraphistry.readthedocs.io/en/latest/demos/demos_databases_apis/networkx/networkx.html"><img src="https://img.shields.io/badge/NetworkX-013243?style=flat"></a> <a href="https://pygraphistry.readthedocs.io/en/latest/demos/demos_databases_apis/graphviz/graphviz.html"><img src="https://img.shields.io/badge/Graphviz-2A2A2A?style=flat&logo=graphviz&logoColor=white"></a> |
-
-  *<a href="https://pygraphistry.readthedocs.io/en/latest/notebooks/plugins.connectors.html">View all connectors →</a>*
-
-## Community
-
-Join the [Graphistry Community Discord](https://discord.gg/JAnyW3JqCD) in
-`#gfql` to share a query or ask for help. For reproducible bugs and feature
-ideas, [search or open an issue](https://github.com/graphistry/gfql/issues).
-
-## Next Steps
-
-- [Develop GFQL](DEVELOP.md) — set up the package, trace a query and test a sibling PyGraphistry checkout.
-- [Contribute](CONTRIBUTING.md) — report problems and prepare a pull request.
-
-- [SQL/Cypher/GFQL Translation Guide](https://gfql.readthedocs.io/en/latest/gfql/translate.html) - Compare GFQL with SQL and Cypher query languages
-- [GFQL Documentation](https://gfql.readthedocs.io/en/latest/) - Standalone GFQL Read the Docs site
-- [PyGraphistry GitHub Repository](https://github.com/graphistry/pygraphistry) - Main project repository with GFQL implementation
-- [Contributing to GFQL](https://github.com/graphistry/pygraphistry/blob/master/CONTRIBUTING.md#contributing-to-gfql) - Public contributions and our approach to testing and research collaboration.
-- [2B Edge Graph GPU Result](https://www.linkedin.com/posts/graphistry_at-graph-the-planet-2025-we-showed-gfql-activity-7341259182924304385-F8XF?utm_source=share&utm_medium=member_android&rcm=ACoAAAPO5vIBimmdPlYKpPDVS8xKMWdcgjz403A) - 2025 LinkedIn post about GFQL's 2 billion edge graph GPU performance
-- [What is Graph Intelligence?](https://gradientflow.com/what-is-graph-intelligence/) - 2022 article by Ben Lorica at Gradient Flow on graph intelligence in the compute tier
+- **Discord:** Join the [Graphistry Community Discord](https://discord.gg/JAnyW3JqCD)
+  in `#gfql` to share a query or ask for help.
+- **Issues:** [Search or open an issue](https://github.com/graphistry/gfql/issues)
+  for packaging, API, or quickstart issues (engine and compiler issues belong in
+  [PyGraphistry](https://github.com/graphistry/pygraphistry/issues)).
+- **Docs:** [GFQL Documentation](https://gfql.readthedocs.io/en/latest/) ·
+  [SQL/Cypher/GFQL Translation Guide](https://gfql.readthedocs.io/en/latest/gfql/translate.html) ·
+  [Connector Tutorials](https://pygraphistry.readthedocs.io/en/latest/notebooks/plugins.connectors.html)
+- **Contributing:** [Develop GFQL](https://github.com/graphistry/gfql/blob/main/DEVELOP.md) ·
+  [Contribute](https://github.com/graphistry/gfql/blob/main/CONTRIBUTING.md) ·
+  [Changelog](https://github.com/graphistry/gfql/blob/main/CHANGELOG.md)
