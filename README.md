@@ -5,7 +5,7 @@
 [![PyPI](https://img.shields.io/pypi/v/gfql.svg)](https://pypi.org/project/gfql/)
 [![Python](https://img.shields.io/pypi/pyversions/gfql.svg)](https://pypi.org/project/gfql/)
 [![CI](https://github.com/graphistry/gfql/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/graphistry/gfql/actions/workflows/ci.yml?query=branch%3Amain)
-[![GFQL docs](https://img.shields.io/badge/docs-GFQL-blue.svg)](https://gfql.readthedocs.io/en/latest/)
+[![GFQL docs](https://img.shields.io/badge/docs-GFQL-blue.svg)](https://docs.gfql.org/en/latest/)
 [![License](https://img.shields.io/badge/License-BSD--3--Clause-blue.svg)](https://github.com/graphistry/gfql/blob/main/LICENSE)
 [![Graphistry Discord](https://img.shields.io/badge/Discord-Graphistry%20chat-5865F2.svg?logo=discord&logoColor=white)](https://discord.gg/JAnyW3JqCD)
 
@@ -13,9 +13,9 @@
 one for nodes and one for edges. Run Cypher or Python graph traversals, then pass
 the result frames straight to your next dataframe operation.
 
-[GFQL guide](https://gfql.readthedocs.io/en/latest/gfql/about.html) ·
-[Quickstart](https://gfql.readthedocs.io/en/latest/quickstart.html) ·
-[Compare SQL, Cypher, and GFQL](https://gfql.readthedocs.io/en/latest/gfql/translate.html)
+[GFQL guide](https://docs.gfql.org/en/latest/gfql/about.html) ·
+[Quickstart](https://docs.gfql.org/en/latest/quickstart.html) ·
+[Compare SQL, Cypher, and GFQL](https://docs.gfql.org/en/latest/gfql/translate.html)
 
 ## Install
 
@@ -43,15 +43,22 @@ uv add "gfql[graphblas,igraph,networkx,networkit]"
 ### NVIDIA GPU (`cuDF` and `polars-gpu`)
 
 On CUDA systems, install [NVIDIA RAPIDS](https://docs.rapids.ai/install/) alongside
-`gfql` (or run inside a RAPIDS container):
+`gfql`, or run inside a RAPIDS container. `polars-gpu` requires `gfql[polars]`,
+`cudf`, and `cudf-polars`; add `cugraph` for GPU graph algorithms:
 
 ```bash
+# cuDF on GPU (CUDA 12; use -cu13 for CUDA 13)
+pip install --extra-index-url=https://pypi.nvidia.com gfql cudf-cu12
+
+# Polars GPU (cudf_polars + cuDF) and optional cuGraph algorithms
 pip install --extra-index-url=https://pypi.nvidia.com \
   "gfql[polars]" cudf-cu12 cudf-polars-cu12 cugraph-cu12
 ```
 
-`Graph` accepts `cudf.DataFrame` (`engine="cudf"`) and `polars.DataFrame` /
-`polars.LazyFrame` (`cudf_polars` GPU execution).
+In containers or conda environments that already provide matching dependencies,
+install with `pip install --no-deps gfql`. See the
+[Quickstart](https://docs.gfql.org/en/latest/quickstart.html) for all backend
+and plugin flows.
 
 ## Quickstart
 
@@ -97,7 +104,7 @@ The `gfql` package pairs with the matching version of
 [PyGraphistry](https://github.com/graphistry/pygraphistry) for query execution.
 Most GFQL language guides, algorithm docs, and connector tutorials live in
 PyGraphistry and publish together at
-[gfql.readthedocs.io](https://gfql.readthedocs.io/en/latest/).
+[docs.gfql.org](https://docs.gfql.org/en/latest/).
 
 `Graph` wraps one PyGraphistry graph:
 
@@ -124,13 +131,17 @@ PyGraphistry and publish together at
 
 ## Community and docs
 
+- **GitHub stars:** If GFQL helps your work, star both
+  [graphistry/gfql](https://github.com/graphistry/gfql) and
+  [graphistry/pygraphistry](https://github.com/graphistry/pygraphistry), where
+  much of the GFQL core engine and active development live today.
 - **Discord:** Join the [Graphistry Community Discord](https://discord.gg/JAnyW3JqCD)
   in `#gfql` to share a query or ask for help.
 - **Issues:** [Search or open an issue](https://github.com/graphistry/gfql/issues)
   for packaging, API, or quickstart issues (engine and compiler issues belong in
   [PyGraphistry](https://github.com/graphistry/pygraphistry/issues)).
-- **Docs:** [GFQL Documentation](https://gfql.readthedocs.io/en/latest/) ·
-  [SQL/Cypher/GFQL Translation Guide](https://gfql.readthedocs.io/en/latest/gfql/translate.html) ·
+- **Docs:** [GFQL Documentation](https://docs.gfql.org/en/latest/) ·
+  [SQL/Cypher/GFQL Translation Guide](https://docs.gfql.org/en/latest/gfql/translate.html) ·
   [Connector Tutorials](https://pygraphistry.readthedocs.io/en/latest/notebooks/plugins.connectors.html)
 - **Contributing:** [Develop GFQL](https://github.com/graphistry/gfql/blob/main/DEVELOP.md) ·
   [Contribute](https://github.com/graphistry/gfql/blob/main/CONTRIBUTING.md) ·
