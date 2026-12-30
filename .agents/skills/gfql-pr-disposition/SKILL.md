@@ -17,13 +17,18 @@ Follow `review` and the applicable [`internal-pr-disposition`](https://github.co
 2. Check [branch roles](../../../MAINTAINERS.md#integration-and-promotion).
    A green child against its topic parent still needs verification against
    `develop` after the parent lands. Recheck the diff before retargeting.
-3. For wrapper changes, verify the public frames and installed examples with
-   pandas and Polars. For packaging, check the exact pair and extras. For
-   docs, check the Sphinx build and changed links. Link engine changes and
-   their tests in PyGraphistry. Identify missing checks and their owners.
-4. Give one self-contained disposition per live PR. Separate the maintainer's
+3. Audit placement first (`review`: *GFQL vs PyGraphistry repository boundary*):
+   `graphistry/gfql` owns only the thin wrapper/typing layer, exact `graphistry==V` packaging
+   and forwarded extras, smoke tests, and lean front-door docs. Flag engine logic, upstream
+   workarounds, or forked `pygraphistry` guides as `BLOCKER` and route to `graphistry/pygraphistry`.
+4. For wrapper changes, verify the public frames and installed examples with
+   pandas and Polars. For packaging, check the exact pair and forwarded extras
+   against `bin/check_paired_distributions.py`. For docs, check the Sphinx build
+   and changed links. Link engine changes and their tests in PyGraphistry.
+   Identify missing checks and their owners.
+5. Give one self-contained disposition per live PR. Separate the maintainer's
    decision from agent work. State exactly which action is authorized. Keep
    routine follow-ups in the plan. Include proposed public text when applicable.
-5. Recheck the head, base, scope, required checks and authority immediately
+6. Recheck the head, base, scope, required checks and authority immediately
    before acting. Admin review exceptions leave CI, CodeQL and history rules
    in force. Verify the resulting GitHub state. A merge grants no release authority.
