@@ -2,6 +2,37 @@
 requires = ["setuptools>=77", "packaging>=23"]
 build-backend = "setuptools.build_meta"
 
+[project]
+name = "gfql"
+description = "Embeddable Graph dataFrame Query Language"
+readme = "README.md"
+requires-python = ">=3.8"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+dynamic = ["version", "dependencies", "optional-dependencies"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+
+[project.urls]
+Homepage = "https://github.com/graphistry/gfql"
+Repository = "https://github.com/graphistry/gfql"
+Documentation = "https://pygraphistry.readthedocs.io/en/latest/gfql/index.html"
+Issues = "https://github.com/graphistry/gfql/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["gfql", "gfql.*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+gfql = ["py.typed"]
+
 [tool.ruff]
 target-version = "py38"
 line-length = 120
