@@ -38,12 +38,12 @@ Run the Polars example from the repository root:
    :language: python
 
 The query results match the Pandas example: target ids ``b`` and ``c``, edges ``a -> b`` and
-``a -> c``, and degrees ``a = 2``, ``b = 1``, and ``c = 1``. On pinned PyGraphistry 0.63.2,
+``a -> c``, and degrees ``a = 2``, ``b = 1``, and ``c = 1``. On pinned PyGraphistry 0.63.3,
 ``Graph.get_degrees()`` returns a pandas nodes frame even for Polars inputs.
 
 Next steps
 ----------
 
-- `GFQL overview <https://pygraphistry.readthedocs.io/en/latest/gfql/overview.html>`_
-- `SQL/Cypher/GFQL translation guide <https://pygraphistry.readthedocs.io/en/latest/gfql/translate.html>`_
+- `GFQL overview <https://gfql.readthedocs.io/en/latest/gfql/overview.html>`_
+- `SQL/Cypher/GFQL translation guide <https://gfql.readthedocs.io/en/latest/gfql/translate.html>`_
 - `PyGraphistry GitHub repository <https://github.com/graphistry/pygraphistry>`_
