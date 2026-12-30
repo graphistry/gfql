@@ -44,9 +44,9 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/graphistry/gfql"
+Homepage = "https://gfql.org"
 Repository = "https://github.com/graphistry/gfql"
-Documentation = "https://gfql.readthedocs.io/en/latest/"
+Documentation = "https://docs.gfql.org/"
 Changelog = "https://github.com/graphistry/gfql/blob/main/CHANGELOG.md"
 Issues = "https://github.com/graphistry/gfql/issues"
 

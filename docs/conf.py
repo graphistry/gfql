@@ -1,5 +1,7 @@
 """Use the PyGraphistry GFQL subtree as this site's Sphinx root."""
+import html
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -20,6 +22,7 @@ pygments_style = "sphinx"
 html_theme = "sphinx_book_theme"
 html_title = "GFQL Documentation"
 html_short_title = "GFQL"
+html_baseurl = os.environ.get("READTHEDOCS_CANONICAL_URL") or "https://docs.gfql.org/en/latest/"
 html_logo = "graphistry_banner_transparent_colored.png"
 html_favicon = "static/favicon.ico"
 html_static_path = ["static"]
@@ -31,6 +34,9 @@ html_theme_options = {
         "alt_text": "Graphistry, Inc.",
     },
 }
+
+_OG_DESCRIPTION = "Embeddable Graph dataFrame Query Language for pandas, Polars, and cuDF."
+_OG_IMAGE_PATH = "_images/gfql-mascot.png"
 
 ENGINE = "https://pygraphistry.readthedocs.io/en/latest/"
 LABELS = {
@@ -100,7 +106,25 @@ def adapt_shared_pages(app, docname, source):
 """ + text
 
 
+def add_opengraph_meta(app, pagename, templatename, context, doctree):
+    title = context.get("title") or html_title
+    base = html_baseurl.rstrip("/")
+    url = f"{base}/" if pagename == "index" else f"{base}/{pagename}.html"
+    image_url = f"{base}/{_OG_IMAGE_PATH}"
+    og_tags = (
+        f'<meta property="og:title" content="{html.escape(str(title), quote=True)}" />\n'
+        '<meta property="og:type" content="website" />\n'
+        f'<meta property="og:url" content="{html.escape(url, quote=True)}" />\n'
+        f'<meta property="og:site_name" content="{html.escape(html_title, quote=True)}" />\n'
+        f'<meta property="og:description" content="{html.escape(_OG_DESCRIPTION, quote=True)}" />\n'
+        f'<meta property="og:image" content="{html.escape(image_url, quote=True)}" />\n'
+        '<meta name="twitter:card" content="summary" />\n'
+    )
+    context["metatags"] = context.get("metatags", "") + og_tags
+
+
 def setup(app):
     app.connect("source-read", adapt_shared_pages)
     app.connect("missing-reference", external_reference)
+    app.connect("html-page-context", add_opengraph_meta)
     return {"parallel_read_safe": True, "parallel_write_safe": True}
