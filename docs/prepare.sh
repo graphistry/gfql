@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # From the GFQL root, optionally set PYGRAPHISTRY_ROOT to a local clone.
 set -euo pipefail
-rev=640f8a8eadf9eb1e08989c68e26289e662013fb9
+rev=cdff4d4e8775e749093abb86a36e5d65dfde0633
 mkdir -p build
 if [[ -z "${PYGRAPHISTRY_ROOT:-}" ]]; then
   PYGRAPHISTRY_ROOT=build/pygraphistry.git
@@ -17,3 +17,4 @@ git -C "$PYGRAPHISTRY_ROOT" archive "$rev:docs/source" \
 cp docs/{conf.py,index.rst,quickstart.rst} "$stage/"
 cp -r examples "$stage/"
 ln -sfnT "$(basename "$stage")" build/source
+find build -maxdepth 1 -mindepth 1 -type d -name 'docs.*' ! -name "$(basename "$stage")" -exec rm -rf {} +
