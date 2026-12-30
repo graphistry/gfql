@@ -1,4 +1,6 @@
 """Use the PyGraphistry GFQL subtree as this site's Sphinx root."""
+import json
+import re
 import sys
 from pathlib import Path
 
@@ -7,7 +9,7 @@ from docutils import nodes
 sys.path.insert(0, str(Path(__file__).resolve().parent / "_ext"))
 
 project = "GFQL"
-copyright = "2025, Graphistry"
+copyright = "2026, Graphistry"
 author = "Graphistry"
 root_doc = "gfql/index"
 extensions = ["myst_parser", "nbsphinx", "sphinx_copybutton", "sphinx.ext.graphviz", "gfql_bench"]
@@ -24,6 +26,16 @@ LABELS = {
     "graphblas": ("api/plugins/compute/graphblas", "GraphBLAS"),
     "rapids-version-support": ("install/extended", "RAPIDS version support"),
 }
+
+_JSON_FENCE_RE = re.compile(r"```json\n(.*?)```", re.DOTALL)
+
+
+def _is_valid_json(snippet: str) -> bool:
+    try:
+        json.loads(snippet)
+    except ValueError:
+        return False
+    return True
 
 
 def external_reference(app, env, node, content):
@@ -49,6 +61,12 @@ def adapt_shared_pages(app, docname, source):
     if docname == "gfql/datetime_filtering":
         for page in ("chain", "predicates"):
             source[0] = source[0].replace(f"](../api/gfql/{page}.rst)", f"]({ENGINE}api/gfql/{page}.html)")
+    if docname == "gfql/spec/llm_guide":
+        # Pseudo-JSON schema sketches fail strict Pygments JSON lexing; keep valid JSON blocks intact.
+        source[0] = _JSON_FENCE_RE.sub(
+            lambda m: m.group(0) if _is_valid_json(m.group(1)) else f"```text\n{m.group(1)}```",
+            source[0],
+        )
     if docname == root_doc:
         title, text = source[0].split("\n\n", 1)
         source[0] = title + """

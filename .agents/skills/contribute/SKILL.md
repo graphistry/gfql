@@ -17,7 +17,10 @@ Use this reviewed PyGraphistry develop snapshot for consistency across machines.
 ```bash
 rev=3788aea923973c8b41eda48c7340fbbe46cce9ec
 skill=contribute
+# With a sibling PyGraphistry checkout:
 git -C "${PYGRAPHISTRY_ROOT:-../pygraphistry}" show "$rev:.agents/skills/$skill/SKILL.md"
+# Without a sibling checkout (read-only GitHub CLI):
+gh api "repos/graphistry/pygraphistry/contents/.agents/skills/$skill/SKILL.md?ref=$rev" --jq '.content' | base64 -d
 ```
 
 Substitute each required skill name. A sibling checkout on the stable branch
@@ -44,7 +47,7 @@ side effects and failure handling. Provide a failing example and a successful co
 5. **Check, cheapest first** (the cost ladder):
    1. while editing: `python -m pytest -q <your test file>`
    2. fast loop for GFQL: `python -m pytest -q tests/test_graph.py tests/test_examples.py`
-   3. before every push: `ruff check .`, `mypy src`, `python -m pytest -q`, `git diff --check`
+   3. before every push: `python -m ruff check .`, `python -m mypy src`, `python -m pytest -q`, `git diff --check`
    4. for docs: `bash docs/prepare.sh && python -m sphinx -W -b html build/source build/html`
 6. **Engines**: test the package on pandas and Polars using [DEVELOP.md](../../../DEVELOP.md). For companion changes under `graphistry/compute/`, run the following in the PyGraphistry checkout on every engine the change can affect.
 

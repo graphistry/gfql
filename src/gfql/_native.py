@@ -1,7 +1,7 @@
 """Private bridge to the pinned PyGraphistry Plottable implementation."""
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Optional, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Optional
 
 if TYPE_CHECKING:
     from graphistry.compute.gfql.query_types import GFQLQuery
@@ -10,19 +10,11 @@ if TYPE_CHECKING:
     from .graph import Frame
 
 
-@runtime_checkable
-class _GraphSurface(Protocol):
-    _nodes: Optional[Frame]
-    _edges: Optional[Frame]
-
-    def gfql(self, query: GFQLQuery, **options: object) -> NativeGraph: ...  # hygiene-ok: engine kwargs
-
-    def get_degrees(self, col: str, degree_in: str, degree_out: str) -> NativeGraph: ...
-
-
 def require_native_graph(value: NativeGraph) -> NativeGraph:
     """Return a PyGraphistry graph or fail closed."""
-    if not isinstance(value, _GraphSurface) or not callable(value.gfql) or not callable(value.get_degrees):
+    from graphistry.PlotterBase import PlotterBase
+
+    if not isinstance(value, PlotterBase):
         raise TypeError("expected a PyGraphistry Plottable")
     return value
 

@@ -65,9 +65,10 @@ def _check_wheel(path: str, version: str, *, editable: bool = False) -> None:
     ]
 
 
-@pytest.mark.skipif(sys.version_info[:2] != (3, 12), reason="build artifacts once on CI's packaging interpreter")
+@pytest.mark.skipif(sys.version_info < (3, 9), reason="setuptools>=77 and build require Python >= 3.9")
 def test_build_pair(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from build import ProjectBuilder
+    build_mod = pytest.importorskip("build")
+    ProjectBuilder = build_mod.ProjectBuilder
 
     monkeypatch.chdir(tmp_path)
     project = ProjectBuilder(str(ROOT))
@@ -81,7 +82,10 @@ def test_build_pair(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert (ROOT / "VERSION").read_bytes() == original
     monkeypatch.delenv(VERSION_OVERRIDE_ENV)
     with tarfile.open(archive) as package:
-        package.extractall(tmp_path, filter="data")
+        if sys.version_info >= (3, 12):
+            package.extractall(tmp_path, filter="data")
+        else:
+            package.extractall(tmp_path)
     extracted = tmp_path / f"gfql-{version}"
     assert (extracted / "VERSION").read_text().strip() == version
     _check_wheel(ProjectBuilder(str(extracted)).build("wheel", str(tmp_path)), version)

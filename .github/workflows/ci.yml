@@ -4,6 +4,12 @@ on:
   pull_request:
   push:
     branches: [develop, main]
+  workflow_dispatch:
+    inputs:
+      cooldown_days:
+        description: "Dependency cooldown in days (default 6; 0 disables for urgent patches)"
+        required: false
+        default: "6"
 
 permissions:
   contents: read
@@ -12,10 +18,15 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  # 6-day dependency cooldown: reject packages published within the last 6 days.
+  # Paired graphistry==<VERSION> is exempted via [tool.uv] / --exclude-newer-package.
+  UV_EXCLUDE_NEWER: "6 days"
+
 jobs:
   docs:
     name: Sphinx HTML
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -24,11 +35,30 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - run: python -m pip install -r docs/requirements.txt
-      - run: sudo apt-get update && sudo apt-get install -y pandoc graphviz
-      - run: bash docs/prepare.sh
+      - name: Install locked uv
+        run: python -m pip install --disable-pip-version-check --no-cache-dir --require-hashes --no-deps -r requirements/uv.lock
+      - name: Verify committed RTD lockfile freshness
+        run: |
+          set -euo pipefail
+          exclude_newer=$(sed -n 's/.*--exclude-newer \([^ ]*\).*/\1/p' requirements/rtd-py3.12.lock | head -n 1)
+          if [ -z "$exclude_newer" ]; then
+            echo "::error::requirements/rtd-py3.12.lock is missing an --exclude-newer timestamp in its header"
+            exit 1
+          fi
+          EXCLUDE_NEWER="$exclude_newer" PROFILES=rtd ./bin/generate-lockfiles.sh
+          if ! git diff --exit-code -- requirements/rtd-py3.12.lock; then
+            echo "::error::requirements/rtd-py3.12.lock is out of sync with docs/requirements.txt; regenerate with: PROFILES=rtd ./bin/generate-lockfiles.sh"
+            exit 1
+          fi
+      - name: Install locked docs dependencies
+        run: uv pip install --system --python "$(command -v python)" --require-hashes -r requirements/rtd-py3.12.lock
+      - name: Install system doc tools
+        run: sudo apt-get update && sudo apt-get install -y pandoc graphviz
+      - name: Stage shared documentation
+        run: bash docs/prepare.sh
       - name: Build and verify shared documentation
         run: |
+          set -euo pipefail
           out="$RUNNER_TEMP/gfql-html"
           python -m sphinx -W -b html build/source "$out"
           grep -q 'gfql/index.html' "$out/index.html"
@@ -55,22 +85,37 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
-      - name: Install
+      - name: Install locked dependencies and package (Python 3.9+)
         if: matrix.python != '3.8'
-        run: python -m pip install --disable-pip-version-check ".[test,polars]"
-      - name: Test the universal wheel on Python 3.8 (pandas only)
-        if: matrix.python == '3.8'
+        env:
+          COOLDOWN_DAYS: ${{ inputs.cooldown_days || '6' }}
+          PYTHON_VERSION: ${{ matrix.python }}
         run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --no-cache-dir --require-hashes --no-deps -r requirements/uv.lock
+          OUTPUT_DIR="$RUNNER_TEMP/locks" PROFILES=test VERSIONS="$PYTHON_VERSION" ./bin/generate-lockfiles.sh
+          uv pip install --system --python "$(command -v python)" --require-hashes -r "$RUNNER_TEMP/locks/test-py${PYTHON_VERSION}.lock"
+          uv pip install --system --python "$(command -v python)" --no-deps --no-build-isolation .
+      - name: Test the universal wheel on Python 3.8 (pandas only, locked)
+        if: matrix.python == '3.8'
+        env:
+          COOLDOWN_DAYS: ${{ inputs.cooldown_days || '6' }}
+        run: |
+          set -euo pipefail
+          python3.12 -m pip install --disable-pip-version-check --no-cache-dir --target "$RUNNER_TEMP/uv-site" --require-hashes --no-deps -r requirements/uv.lock
+          UV_BIN="$RUNNER_TEMP/uv-site/bin/uv"
+          OUTPUT_DIR="$RUNNER_TEMP/locks" PROFILES=test-py38 UV_BIN="$UV_BIN" ./bin/generate-lockfiles.sh
           python3.12 -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/wheels" .
-          python -m pip install "$RUNNER_TEMP"/wheels/gfql-*.whl pytest setuptools packaging
+          "$UV_BIN" pip install --system --python "$(command -v python)" --require-hashes -r "$RUNNER_TEMP/locks/test-py3.8.lock"
+          "$UV_BIN" pip install --system --python "$(command -v python)" --no-deps "$RUNNER_TEMP"/wheels/gfql-*.whl
       - name: Verify installed environment
         run: python -m pip check
       - name: Lint
         if: matrix.python == '3.12'
-        run: ruff check .
+        run: python -m ruff check .
       - name: Type check
         if: matrix.python == '3.12'
-        run: mypy src
+        run: python -m mypy src
       - name: Verify the installed public typing contract
         if: matrix.python == '3.12'
         working-directory: ${{ runner.temp }}
@@ -84,7 +129,7 @@ jobs:
               return graph.get_degrees(col="degree")
           '
       - name: Test
-        run: pytest -q
+        run: python -m pytest -q
       - name: Run installed examples from neutral cwd
         env:
           RUN_POLARS: ${{ matrix.python != '3.8' }}
@@ -98,12 +143,15 @@ jobs:
 
   policy:
     name: PR hygiene and workflow security
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
       - name: Load shared type rules
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -130,15 +178,32 @@ jobs:
           test -s .agents/skills/plan/SKILL.md
           git check-ignore -q plans/example/plan.md
           test -z "$(git ls-files -- plans/)"
+      - name: Install locked uv and verify zizmor lockfile
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --no-cache-dir --require-hashes --no-deps -r requirements/uv.lock
+          exclude_newer=$(sed -n 's/.*--exclude-newer \([^ ]*\).*/\1/p' requirements/zizmor-py3.12.lock | head -n 1)
+          if [ -z "$exclude_newer" ]; then
+            echo "::error::requirements/zizmor-py3.12.lock is missing an --exclude-newer timestamp in its header"
+            exit 1
+          fi
+          EXCLUDE_NEWER="$exclude_newer" PROFILES=zizmor ./bin/generate-lockfiles.sh
+          if ! git diff --exit-code -- requirements/zizmor-py3.12.lock; then
+            echo "::error::requirements/zizmor-py3.12.lock is out of sync with requirements/zizmor.in; regenerate with: PROFILES=zizmor ./bin/generate-lockfiles.sh"
+            exit 1
+          fi
+          uv venv "$RUNNER_TEMP/zizmor-env" --python 3.12
+          uv pip install --python "$RUNNER_TEMP/zizmor-env/bin/python" --require-hashes -r requirements/zizmor-py3.12.lock
       - name: Lint workflows
         run: |
+          set -euo pipefail
           go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 -shellcheck=
-          pipx run --spec zizmor==1.34.0 zizmor --offline --min-severity medium .github/workflows
+          "$RUNNER_TEMP/zizmor-env/bin/zizmor" --offline --min-severity medium .github/workflows
 
   dependencies:
     name: Dependency review
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -154,7 +219,7 @@ jobs:
       fail-fast: false
       matrix:
         language: [actions, python]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
@@ -174,7 +239,7 @@ jobs:
     name: ci-required
     if: always()
     needs: [docs, test, policy, dependencies, analyze]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
       - name: Require success from every applicable job

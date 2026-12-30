@@ -5,8 +5,8 @@ description: File-based planning for implementation, review, handoffs and multi-
 
 # File-Based Task Plan
 
-## Default: Use File-Based Planning for GFQL Project Work
-Follow this workflow for implementation, review and handoffs. For other single-session work, prefer your platform’s built-in planning unless explicitly requested.
+## Default: Use Platform Planning for Small Single-Session Tasks
+Unless explicitly requested or the work spans multiple sessions, handoffs, reviews, or multi-PR coordination, prefer your platform’s built-in planning for small single-session PRs. Use file-based `plans/<task>/plan.md` whenever any condition below applies.
 
 ## Use When
 - User explicitly requests it

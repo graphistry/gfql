@@ -41,19 +41,33 @@ python -I examples/quickstart.py
 python -I examples/quickstart_polars.py
 ```
 
+If `python3.12 -m venv .venv` fails on Debian/Ubuntu because `ensurepip` is missing, either install
+`python3.12-venv` or create the environment with `uv` (`--clear` removes any partial `.venv`):
+
+```bash
+uv venv --clear .venv --python 3.12
+uv pip install --python .venv/bin/python -e '.[test,polars]'
+```
+
 On Windows, create the environment with `py -3.12 -m venv .venv` and activate it
 with `.\.venv\Scripts\Activate.ps1` in PowerShell. The remaining Python commands work
 in that shell. Both examples run locally without credentials. Expect targets
 `b` and `c`, with degree 2 for `a` and 1 each for `b` and `c`. In Graphistry
 0.63.2 the Polars example returns pandas nodes for degrees.
 
-Before pushing, run these checks from the same environment.
+Before pushing, run these checks from the same environment (using `python -m` avoids stale global launchers on `PATH`):
 
 ```bash
-ruff check .
-mypy src
+python -m ruff check .
+python -m mypy src
 python -m pytest -q
 git diff --check
+```
+
+`tests/test_graph.py` exercises pandas, eager Polars, and `polars.LazyFrame` on CPU. Opt-in GPU tests (`cuDF` and `polars-gpu`) are deselected by default and run explicitly on CUDA hardware with:
+
+```bash
+python -m pytest -q -m gpu tests/test_gpu.py
 ```
 
 For the docs build, use Python 3.12, Bash, Pandoc and Graphviz on Linux.
@@ -63,9 +77,15 @@ the fetch. Edit the shared sources in PyGraphistry and the standalone
 quickstart here. Generated files under `build/` are disposable.
 
 ```bash
-python -m pip install -r docs/requirements.txt
+uv pip install --python .venv/bin/python --require-hashes -r requirements/rtd-py3.12.lock
 bash docs/prepare.sh
 python -m sphinx -W -b html build/source build/html
+```
+
+CI and Read the Docs install `uv` from the hashed `requirements/uv.lock` bootstrap and enforce a 6-day dependency cooldown (`UV_EXCLUDE_NEWER: "6 days"` and `[tool.uv] exclude-newer = "6 days"`, exempting the paired `graphistry` release). After changing `docs/requirements.txt` or `requirements/zizmor.in`, regenerate and commit the hashed lockfiles with:
+
+```bash
+./bin/generate-lockfiles.sh
 ```
 
 Open `build/html/index.html`. The notebooks render without executing cells.

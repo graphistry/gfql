@@ -33,6 +33,12 @@ namespaces = false
 [tool.setuptools.package-data]
 gfql = ["py.typed"]
 
+[tool.uv]
+# Skip releases younger than the cooldown window when resolving or locking;
+# exempt graphistry so a same-day paired pygraphistry release can be tested.
+exclude-newer = "6 days"
+exclude-newer-package = { graphistry = false }
+
 [tool.ruff]
 target-version = "py38"
 line-length = 120
@@ -44,7 +50,7 @@ select = ["E", "F", "W", "I", "B", "UP"]
 keep-runtime-typing = true
 
 [tool.mypy]
-python_version = "3.9"
+python_version = "3.10"
 strict = true
 mypy_path = "src"
 
@@ -59,14 +65,17 @@ follow_imports = "skip"
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = ["pandas", "pandas.*"]
+module = ["pandas", "pandas.*", "cudf", "cudf.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 module = ["polars", "polars.*"]
-follow_imports = "skip"
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 pythonpath = ["src", "."]
 testpaths = ["tests"]
+addopts = "-m 'not gpu'"
+markers = [
+    "gpu: opt-in GPU tests requiring cuDF or cudf_polars on CUDA hardware",
+]

@@ -1,32 +1,44 @@
 """Thin standalone Graph wrapper around one PyGraphistry graph."""
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Optional, Protocol, Sized, Union, runtime_checkable
+from typing import TYPE_CHECKING, Any, Optional, Union
+
+import pandas as pd
+from graphistry.Engine import is_polars_df
+from graphistry.utils.lazy_import import lazy_cudf_import
 
 from . import _native
 
 if TYPE_CHECKING:
-    import pandas as pd
+    import cudf
     import polars as pl
     from graphistry.compute.gfql.query_types import GFQLQuery
     from graphistry.Plottable import Plottable as NativeGraph
+    from typing_extensions import TypeGuard
 
-    Frame = Union[pd.DataFrame, pl.DataFrame, pl.LazyFrame]
+    Frame = Union[pd.DataFrame, pl.DataFrame, pl.LazyFrame, cudf.DataFrame]
 else:
     Frame = Any
     NativeGraph = Any
     GFQLQuery = Any
 
 
-@runtime_checkable
-class _HasColumns(Protocol):
-    @property
-    def columns(self) -> Sized: ...
+def _is_frame(value: object) -> TypeGuard[Frame]:
+    if isinstance(value, pd.DataFrame):
+        return True
+    if is_polars_df(value):
+        import polars as pl
+
+        return isinstance(value, (pl.DataFrame, pl.LazyFrame))
+    has_cudf, _, cudf_mod = lazy_cudf_import()
+    if has_cudf and cudf_mod is not None:
+        return bool(isinstance(value, cudf_mod.DataFrame))
+    return False
 
 
 def _require_frame(frame: Frame, name: str) -> None:
-    if not isinstance(frame, _HasColumns):
-        raise TypeError(f"{name} must be a dataframe-like object")
+    if not _is_frame(frame):
+        raise TypeError(f"{name} must be a pandas, Polars, or cuDF dataframe")
 
 
 def _require_binding(value: str, name: str) -> None:
