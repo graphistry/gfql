@@ -1,19 +1,22 @@
 Quickstart
 ==========
 
-Run local queries on pandas and Polars. From a checkout of this repository,
-install the package before running the examples:
+Run local graph queries on pandas and Polars dataframes. Install ``gfql`` from
+PyPI:
 
 .. code-block:: bash
 
-   python -m pip install .
-   # Or with Polars support:
-   python -m pip install '.[polars]'
+   pip install gfql
+   # With Polars support (Python 3.9+):
+   pip install "gfql[polars]"
+
+To run the example scripts from a local repository checkout instead, install the
+checkout with ``python -m pip install -e '.[polars]'``.
 
 Pandas
 ------
 
-Run the Pandas example from the repository root:
+Run the pandas example from the repository root:
 
 .. code-block:: bash
 
@@ -22,8 +25,8 @@ Run the Pandas example from the repository root:
 .. literalinclude:: examples/quickstart.py
    :language: python
 
-The query prints nodes whose target ids are ``b`` and ``c``, edges ``a -> b`` and ``a -> c``,
-and degree nodes with ``a = 2``, ``b = 1``, and ``c = 1``.
+The query prints nodes whose target ids are ``b`` and ``c``, edges ``a -> b`` and
+``a -> c``, and degree nodes with ``a = 2``, ``b = 1``, and ``c = 1``.
 
 Polars
 ------
@@ -37,9 +40,10 @@ Run the Polars example from the repository root:
 .. literalinclude:: examples/quickstart_polars.py
    :language: python
 
-The query results match the Pandas example: target ids ``b`` and ``c``, edges ``a -> b`` and
-``a -> c``, and degrees ``a = 2``, ``b = 1``, and ``c = 1``. On pinned PyGraphistry 0.63.3,
-``Graph.get_degrees()`` returns a pandas nodes frame even for Polars inputs.
+The query results match the pandas example: target ids ``b`` and ``c``, edges
+``a -> b`` and ``a -> c``, and degrees ``a = 2``, ``b = 1``, and ``c = 1``.
+``Graph.get_degrees()`` currently returns a pandas nodes frame even for Polars
+inputs.
 
 Next steps
 ----------

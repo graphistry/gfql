@@ -10,19 +10,44 @@ requires-python = ">=3.8"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
 dynamic = ["version", "dependencies", "optional-dependencies"]
+keywords = [
+    "gfql",
+    "graph",
+    "cypher",
+    "dataframe",
+    "pandas",
+    "polars",
+    "cudf",
+    "rapids",
+    "gpu",
+    "arrow",
+    "graphistry",
+]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: GPU :: NVIDIA CUDA",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Information Analysis",
+    "Topic :: Software Development :: Libraries",
+    "Typing :: Typed",
 ]
 
 [project.urls]
 Homepage = "https://github.com/graphistry/gfql"
 Repository = "https://github.com/graphistry/gfql"
 Documentation = "https://gfql.readthedocs.io/en/latest/"
+Changelog = "https://github.com/graphistry/gfql/blob/main/CHANGELOG.md"
 Issues = "https://github.com/graphistry/gfql/issues"
 
 [tool.setuptools.packages.find]
