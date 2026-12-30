@@ -98,7 +98,7 @@ jobs:
             echo "Using synthetic TestPyPI version: ${GFQL_RELEASE_VERSION}"
           fi
           uv build --out-dir dist
-          sha256sum dist/*.whl dist/*.tar.gz | tee dist/SHA256SUMS.txt
+          (cd dist && sha256sum *.whl *.tar.gz | tee SHA256SUMS.txt)
 
       - name: Upload built distributions
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -168,6 +168,7 @@ jobs:
           set -euo pipefail
           ls -al dist
           ls -1 dist/*.whl dist/*.tar.gz >/dev/null
+          (cd dist && sha256sum -c SHA256SUMS.txt)
           rm -f dist/SHA256SUMS.txt
 
       - name: Publish distribution to TestPyPI
@@ -206,6 +207,7 @@ jobs:
           set -euo pipefail
           ls -al dist
           ls -1 dist/*.whl dist/*.tar.gz >/dev/null
+          (cd dist && sha256sum -c SHA256SUMS.txt)
           rm -f dist/SHA256SUMS.txt
 
       - name: Publish distribution to PyPI
