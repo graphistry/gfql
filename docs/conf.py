@@ -9,14 +9,28 @@ from docutils import nodes
 sys.path.insert(0, str(Path(__file__).resolve().parent / "_ext"))
 
 project = "GFQL"
-copyright = "2026, Graphistry"
-author = "Graphistry"
+copyright = "2026, Graphistry, Inc."
+author = "Graphistry, Inc."
 root_doc = "gfql/index"
 extensions = ["myst_parser", "nbsphinx", "sphinx_copybutton", "sphinx.ext.graphviz", "gfql_bench"]
 nbsphinx_execute = "never"
-html_theme = "sphinx_rtd_theme"
-html_title = "GFQL documentation"
+graphviz_output_format = "svg"
+pygments_style = "sphinx"
+
+html_theme = "sphinx_book_theme"
+html_title = "GFQL Documentation"
+html_short_title = "GFQL"
+html_logo = "graphistry_banner_transparent_colored.png"
+html_favicon = "static/favicon.ico"
 html_static_path = ["static"]
+html_show_sphinx = False
+html_theme_options = {
+    "repository_url": "https://github.com/graphistry/gfql",
+    "use_repository_button": True,
+    "logo": {
+        "alt_text": "Graphistry, Inc.",
+    },
+}
 
 ENGINE = "https://pygraphistry.readthedocs.io/en/latest/"
 LABELS = {
