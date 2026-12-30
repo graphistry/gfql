@@ -17,13 +17,20 @@ Follow `review` and the applicable [`internal-pr-disposition`](https://github.co
 2. Check [branch roles](../../../MAINTAINERS.md#integration-and-promotion).
    A green child against its topic parent still needs verification against
    `develop` after the parent lands. Recheck the diff before retargeting.
-3. For wrapper changes, verify the public frames and installed examples with
-   pandas and Polars. For packaging, check the exact pair and extras. For
-   docs, check the Sphinx build and changed links. Link engine changes and
-   their tests in PyGraphistry. Identify missing checks and their owners.
-4. Give one self-contained disposition per live PR. Separate the maintainer's
+3. Audit repository placement first per `review`'s `GFQL vs PyGraphistry repository boundary`
+   criteria: `graphistry/gfql` owns only the thin wrapper/typing contract, exact `graphistry==V`
+   packaging and forwarded extras, installed-package/plugin/GPU smoke tests, and lean front-door
+   docs (`README.md`, `docs/quickstart.rst`). Flag duplicated engine logic, upstream engine
+   workarounds, or forked `pygraphistry` guides/tutorials as `BLOCKER` and route them to
+   `graphistry/pygraphistry`.
+4. For wrapper changes, verify the public frames and installed examples with
+   pandas and Polars. For packaging, check the exact pair and forwarded extras
+   against `bin/check_paired_distributions.py`. For docs, check the Sphinx build
+   and changed links. Link engine changes and their tests in PyGraphistry.
+   Identify missing checks and their owners.
+5. Give one self-contained disposition per live PR. Separate the maintainer's
    decision from agent work. State exactly which action is authorized. Keep
    routine follow-ups in the plan. Include proposed public text when applicable.
-5. Recheck the head, base, scope, required checks and authority immediately
+6. Recheck the head, base, scope, required checks and authority immediately
    before acting. Admin review exceptions leave CI, CodeQL and history rules
    in force. Verify the resulting GitHub state. A merge grants no release authority.
