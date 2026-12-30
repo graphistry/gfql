@@ -33,6 +33,12 @@ namespaces = false
 [tool.setuptools.package-data]
 gfql = ["py.typed"]
 
+[tool.uv]
+# Skip releases younger than the cooldown window when resolving or locking;
+# exempt graphistry so a same-day paired pygraphistry release can be tested.
+exclude-newer = "6 days"
+exclude-newer-package = { graphistry = false }
+
 [tool.ruff]
 target-version = "py38"
 line-length = 120

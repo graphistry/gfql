@@ -6,17 +6,19 @@ version: 2
 build:
   os: ubuntu-24.04
   apt_packages: [pandoc, graphviz]
+  tools:
+    python: "3.12"
   jobs:
     post_checkout:
       - bash docs/prepare.sh
-  tools:
-    python: "3.12"
+    install:
+      # Keep Read the Docs on the same uv + hashed-lockfile path as CI.
+      # Regenerate and commit after updating docs/requirements.txt:
+      #   PROFILES=rtd ./bin/generate-lockfiles.sh
+      - $READTHEDOCS_VIRTUALENV_PATH/bin/python -m pip install --disable-pip-version-check --no-cache-dir --require-hashes --no-deps -r requirements/uv.lock
+      - $READTHEDOCS_VIRTUALENV_PATH/bin/uv pip install --python "$READTHEDOCS_VIRTUALENV_PATH/bin/python" --require-hashes -r requirements/rtd-py3.12.lock
 
 sphinx:
   configuration: build/source/conf.py
   fail_on_warning: true
   builder: html
-
-python:
-  install:
-    - requirements: docs/requirements.txt

@@ -42,10 +42,10 @@ python -I examples/quickstart_polars.py
 ```
 
 If `python3.12 -m venv .venv` fails on Debian/Ubuntu because `ensurepip` is missing, either install
-`python3.12-venv` or create the environment with `uv`:
+`python3.12-venv` or create the environment with `uv` (`--clear` removes any partial `.venv`):
 
 ```bash
-uv venv .venv --python 3.12
+uv venv --clear .venv --python 3.12
 uv pip install --python .venv/bin/python -e '.[test,polars]'
 ```
 
@@ -77,9 +77,15 @@ the fetch. Edit the shared sources in PyGraphistry and the standalone
 quickstart here. Generated files under `build/` are disposable.
 
 ```bash
-python -m pip install -r docs/requirements.txt
+uv pip install --python .venv/bin/python --require-hashes -r requirements/rtd-py3.12.lock
 bash docs/prepare.sh
 python -m sphinx -W -b html build/source build/html
+```
+
+CI and Read the Docs install `uv` from the hashed `requirements/uv.lock` bootstrap and enforce a 6-day dependency cooldown (`UV_EXCLUDE_NEWER: "6 days"` and `[tool.uv] exclude-newer = "6 days"`, exempting the paired `graphistry` release). After changing `docs/requirements.txt` or `requirements/zizmor.in`, regenerate and commit the hashed lockfiles with:
+
+```bash
+./bin/generate-lockfiles.sh
 ```
 
 Open `build/html/index.html`. The notebooks render without executing cells.
