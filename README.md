@@ -131,6 +131,10 @@ PyGraphistry and publish together at
 
 ## Community and docs
 
+- **GitHub stars:** If GFQL helps your work, star both
+  [graphistry/gfql](https://github.com/graphistry/gfql) and
+  [graphistry/pygraphistry](https://github.com/graphistry/pygraphistry), where
+  much of the GFQL core engine and active development live today.
 - **Discord:** Join the [Graphistry Community Discord](https://discord.gg/JAnyW3JqCD)
   in `#gfql` to share a query or ask for help.
 - **Issues:** [Search or open an issue](https://github.com/graphistry/gfql/issues)
