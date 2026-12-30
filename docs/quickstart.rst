@@ -1,14 +1,24 @@
 Quickstart
 ==========
 
-Run local graph queries on pandas and Polars dataframes. Install ``gfql`` from
-PyPI:
+Run local graph queries on pandas, Polars, and cuDF dataframes. Install
+``gfql`` from PyPI with ``pip`` or ``uv``:
 
 .. code-block:: bash
 
+   # pip
    pip install gfql
-   # With Polars support (Python 3.9+):
    pip install "gfql[polars]"
+
+   # uv
+   uv add gfql
+   uv add "gfql[polars]"
+
+Optional algorithm plugins (``graphblas``, ``igraph``, ``networkx``,
+``networkit``) are available as extras, for example
+``pip install "gfql[graphblas,igraph,networkx,networkit]"``. For CUDA GPUs,
+install RAPIDS (``cudf-cu12``, ``cudf-polars-cu12``, ``cugraph-cu12``) from
+``https://pypi.nvidia.com``.
 
 To run the example scripts from a local repository checkout instead, install the
 checkout with ``python -m pip install -e '.[polars]'``.

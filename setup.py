@@ -1,4 +1,4 @@
-"""Bind both Graphistry requirements to the effective GFQL release."""
+"""Bind Graphistry requirements to the effective GFQL release."""
 from __future__ import annotations
 
 import sys
@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _build_version import release_version  # noqa: E402
 
 version = release_version()
+FORWARDED_EXTRAS = ("polars", "graphblas", "igraph", "networkx", "networkit")
 
 
 class SdistCommand(sdist):
@@ -30,7 +31,7 @@ setup(
     version=version,
     install_requires=[f"graphistry=={version}"],
     extras_require={
-        "polars": [f"graphistry[polars]=={version}"],
+        **{extra: [f"graphistry[{extra}]=={version}"] for extra in FORWARDED_EXTRAS},
         "test": ["build", "mypy", "packaging>=23", "pytest", "ruff", "setuptools>=77", "wheel"],
     },
 )

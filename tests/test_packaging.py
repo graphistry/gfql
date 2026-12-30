@@ -60,10 +60,15 @@ def _check_wheel(path: str, version: str, *, editable: bool = False) -> None:
     assert metadata["License-File"] == "LICENSE"
     assert not any(c.startswith("License :: ") for c in metadata.get_all("Classifier", []))
     requirements = [Requirement(item) for item in metadata.get_all("Requires-Dist")]
-    assert [r for r in requirements if r.name == "graphistry"] == [
-        Requirement(f"graphistry=={version}"),
-        Requirement(f"graphistry[polars]=={version}; extra == 'polars'"),
-    ]
+    expected_extras = ("polars", "graphblas", "igraph", "networkx", "networkit")
+    assert sorted(
+        (str(r) for r in requirements if r.name == "graphistry"),
+    ) == sorted(
+        [
+            str(Requirement(f"graphistry=={version}")),
+            *(str(Requirement(f"graphistry[{extra}]=={version}; extra == '{extra}'")) for extra in expected_extras),
+        ]
+    )
 
 
 @pytest.mark.skipif(sys.version_info < (3, 9), reason="setuptools>=77 and build require Python >= 3.9")

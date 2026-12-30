@@ -100,7 +100,8 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 pythonpath = ["src", "."]
 testpaths = ["tests"]
-addopts = "-m 'not gpu'"
+addopts = "-m 'not gpu and not plugins'"
 markers = [
     "gpu: opt-in GPU tests requiring cuDF or cudf_polars on CUDA hardware",
+    "plugins: opt-in algorithm plugin tests requiring graphblas, igraph, networkx, and networkit",
 ]
