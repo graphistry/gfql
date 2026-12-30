@@ -13,7 +13,7 @@ fi
 # Keep upstream paths intact for Sphinx roles, notebook links and benchmark data.
 stage=$(mktemp -d build/docs.XXXXXXXX)
 git -C "$PYGRAPHISTRY_ROOT" archive "$rev:docs/source" \
-  gfql static/gfql _ext _data | tar -x -C "$stage"
+  gfql static/gfql static/favicon.ico graphistry_banner_transparent_colored.png _ext _data | tar -x -C "$stage"
 cp docs/{conf.py,index.rst,quickstart.rst} "$stage/"
 cp -r examples "$stage/"
 ln -sfnT "$(basename "$stage")" build/source
