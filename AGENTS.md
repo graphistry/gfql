@@ -76,9 +76,9 @@ engine, compiler, optimizer, backend, and PyGraphistry API work belongs in `grap
 
 ```bash
 python -m pip install -e ".[test,polars]"
-ruff check .
-mypy src
-pytest -q
+python -m ruff check .
+python -m mypy src
+python -m pytest -q
 git diff --check
 ```
 
@@ -99,10 +99,10 @@ git diff --check
 ## Required skills and durable plans
 
 Before acting, read and follow the relevant `.agents/skills/**/SKILL.md` instructions.
-Start with the local [plan skill](.agents/skills/plan/SKILL.md) and
-[contribution guide for agents](.agents/skills/contribute/SKILL.md). Create or
-resume the ignored `plans/<task>/plan.md`. Record each intended step before work,
-then its evidence, blockers and next action before moving on.
+Start with the local [contribution guide for agents](.agents/skills/contribute/SKILL.md).
+For multi-session work, handoffs, reviews, or multi-PR coordination, use the
+[plan skill](.agents/skills/plan/SKILL.md) with an ignored `plans/<task>/plan.md`
+(small single-session PRs can use your platform's built-in planning instead).
 
 For maintainer decisions, follow [GFQL PR disposition](.agents/skills/gfql-pr-disposition/SKILL.md).
 For promotion or paired package verification, follow [GFQL release checks](.agents/skills/gfql-release/SKILL.md).
