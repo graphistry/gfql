@@ -14,7 +14,7 @@ one for nodes and one for edges. Run Cypher or Python graph traversals, then pas
 the result frames straight to your next dataframe operation.
 
 [GFQL guide](https://docs.gfql.org/en/latest/gfql/about.html) ·
-[Quickstart](https://docs.gfql.org/en/latest/quickstart.html) ·
+[Quickstart](https://docs.gfql.org/en/latest/gfql/quickstart.html) ·
 [Compare SQL, Cypher, and GFQL](https://docs.gfql.org/en/latest/gfql/translate.html)
 
 ## Install
@@ -57,7 +57,7 @@ pip install --extra-index-url=https://pypi.nvidia.com \
 
 In containers or conda environments that already provide matching dependencies,
 install with `pip install --no-deps gfql`. See the
-[Quickstart](https://docs.gfql.org/en/latest/quickstart.html) for all backend
+[Quickstart](https://docs.gfql.org/en/latest/gfql/quickstart.html) for all backend
 and plugin flows.
 
 ## Quickstart

@@ -21,7 +21,7 @@ For a wrong query result, try the same query and options on
 | --- | --- |
 | Public bindings, exports, typing or wrapper-only behavior | [GFQL source](src/gfql/) and [wrapper tests](tests/test_graph.py) |
 | Installation, version pairing or extras | [Build metadata](_build_version.py), [setup](setup.py) and [packaging tests](tests/test_packaging.py) |
-| Examples or standalone docs | [Examples](examples/), [example tests](tests/test_examples.py) and [quickstart](docs/quickstart.rst) |
+| Examples or standalone docs | [Examples](examples/), [example tests](tests/test_examples.py) and [quickstart](https://docs.gfql.org/en/latest/gfql/quickstart.html) |
 | Query semantics, Cypher parsing, optimization, backend execution or algorithms | [PyGraphistry compute](https://github.com/graphistry/pygraphistry/tree/develop/graphistry/compute) and [architecture](https://github.com/graphistry/pygraphistry/blob/develop/ARCHITECTURE.md) |
 
 Keep compiler and backend fixes upstream. If a fix changes the public wrapper
@@ -73,8 +73,10 @@ python -m pytest -q -m gpu tests/test_gpu.py
 For the docs build, use Python 3.12, Bash, Pandoc and Graphviz on Linux.
 The build reads the GFQL guides and notebooks from a pinned PyGraphistry
 revision. Set `PYGRAPHISTRY_ROOT` to a local clone with that commit to skip
-the fetch. Edit the shared sources in PyGraphistry and the standalone
-quickstart here. Generated files under `build/` are disposable.
+the fetch. Edit the shared guides, including
+`docs/source/gfql/quickstart.rst`, in PyGraphistry. Update the revision in
+`docs/prepare.sh` to publish those changes here. Keep `docs/quickstart.rst`
+as a redirect for older links. Generated files under `build/` are disposable.
 
 ```bash
 uv pip install --python .venv/bin/python --require-hashes -r requirements/rtd-py3.12.lock
