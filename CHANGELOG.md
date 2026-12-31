@@ -11,6 +11,8 @@ and each release pairs with the matching `graphistry` version.
 ## [Development]
 <!-- Do Not Erase This Section - Used for tracking unreleased changes -->
 
+## [0.63.4] - 2026-12-31
+
 ### Added
 
 - Standalone `gfql` package wrapping local PyGraphistry graphs with `Graph`, `Graph.from_graphistry()`, `Graph.to_graphistry()`, `gfql()`, `get_degrees()`, and re-exported chain constructors (`n`, `e`, `e_forward`, `e_reverse`, `e_undirected`, `Chain`).
