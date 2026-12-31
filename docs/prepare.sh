@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # From the GFQL root, optionally set PYGRAPHISTRY_ROOT to a local clone.
 set -euo pipefail
-rev=270c39fbe39aaa4183368c1945552458b798c050
+rev=3447bcca2e47c8e246be56eb536a1132a650dade
 mkdir -p build
 if [[ -z "${PYGRAPHISTRY_ROOT:-}" ]]; then
   PYGRAPHISTRY_ROOT=build/pygraphistry.git
