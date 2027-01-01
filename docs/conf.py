@@ -93,8 +93,8 @@ def adapt_shared_pages(app, docname, source):
 
 .. image:: _static/gfql-mascot.png
    :alt: GFQL mascot
-   :width: 200px
-   :align: center
+   :width: 100px
+   :align: right
 
 """ + text + """
 

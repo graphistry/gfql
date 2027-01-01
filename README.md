@@ -13,21 +13,55 @@
 one for nodes and one for edges. Run Cypher or Python graph traversals, then pass
 the result frames straight to your next dataframe operation.
 
-[GFQL guide](https://docs.gfql.org/en/latest/gfql/about.html) ·
 [Quickstart](https://docs.gfql.org/en/latest/gfql/quickstart.html) ·
+[GFQL guide](https://docs.gfql.org/en/latest/gfql/about.html) ·
 [Compare SQL, Cypher, and GFQL](https://docs.gfql.org/en/latest/gfql/translate.html)
 
 ## Install
 
-```bash
-# pip
-pip install gfql
-pip install "gfql[polars]"
+Run `pip install gfql` or `uv add gfql`. Local queries need no graph database or Graphistry account.
 
-# uv
-uv add gfql
-uv add "gfql[polars]"
+## Quickstart
+
+### Pandas
+
+```python
+import pandas as pd
+from gfql import Graph, e_forward, n
+
+nodes = pd.DataFrame({"id": ["a", "b", "c"]})
+edges = pd.DataFrame({"src": ["a", "a"], "dst": ["b", "c"]})
+g = Graph(nodes=nodes, edges=edges, node="id", source="src", destination="dst")
+
+print(g.gfql("MATCH (a)-[r]->(b) RETURN b.id AS target").nodes)
+print(g.gfql([n({"id": "a"}), e_forward(), n()]).edges)
+print(g.get_degrees().nodes)
 ```
+
+Both edges start at `a` and reach `b` and `c`. The Cypher query returns the
+target IDs. The Python traversal returns the matching edges. `get_degrees()` adds
+degree columns to the nodes frame.
+
+### Polars
+
+Run `pip install "gfql[polars]"` or `uv add "gfql[polars]"`.
+
+```python
+import polars as pl
+from gfql import Graph, e_forward, n
+
+nodes = pl.DataFrame({"id": ["a", "b", "c"]})
+edges = pl.DataFrame({"src": ["a", "a"], "dst": ["b", "c"]})
+g = Graph(nodes=nodes, edges=edges, node="id", source="src", destination="dst")
+
+print(g.gfql("MATCH (a)-[r]->(b) RETURN b.id AS target", engine="polars").nodes)
+print(g.gfql([n({"id": "a"}), e_forward(), n()], engine="polars").edges)
+print(g.get_degrees().nodes)
+```
+
+`Graph` also accepts `polars.LazyFrame` inputs.
+
+## Optional installs
 
 ### Optional algorithm plugins
 
@@ -59,44 +93,6 @@ In containers or conda environments that already provide matching dependencies,
 install with `pip install --no-deps gfql`. See the
 [Quickstart](https://docs.gfql.org/en/latest/gfql/quickstart.html) for all backend
 and plugin flows.
-
-## Quickstart
-
-### Pandas
-
-```python
-import pandas as pd
-from gfql import Graph, e_forward, n
-
-nodes = pd.DataFrame({"id": ["a", "b", "c"]})
-edges = pd.DataFrame({"src": ["a", "a"], "dst": ["b", "c"]})
-g = Graph(nodes=nodes, edges=edges, node="id", source="src", destination="dst")
-
-print(g.gfql("MATCH (a)-[r]->(b) RETURN b.id AS target").nodes)
-print(g.gfql([n({"id": "a"}), e_forward(), n()]).edges)
-print(g.get_degrees().nodes)
-```
-
-Both edges start at `a` and reach `b` and `c`. The Cypher query returns the
-target IDs. The Python traversal returns the matching edges. `get_degrees()` adds
-degree columns to the nodes frame.
-
-### Polars
-
-```python
-import polars as pl
-from gfql import Graph, e_forward, n
-
-nodes = pl.DataFrame({"id": ["a", "b", "c"]})
-edges = pl.DataFrame({"src": ["a", "a"], "dst": ["b", "c"]})
-g = Graph(nodes=nodes, edges=edges, node="id", source="src", destination="dst")
-
-print(g.gfql("MATCH (a)-[r]->(b) RETURN b.id AS target", engine="polars").nodes)
-print(g.gfql([n({"id": "a"}), e_forward(), n()], engine="polars").edges)
-print(g.get_degrees().nodes)
-```
-
-`Graph` also accepts `polars.LazyFrame` inputs.
 
 ## Working with PyGraphistry
 
