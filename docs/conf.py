@@ -89,28 +89,20 @@ def adapt_shared_pages(app, docname, source):
         )
     if docname == root_doc:
         title, text = source[0].split("\n\n", 1)
-        star_note = ""
-        if "github.com/graphistry/gfql" not in source[0]:
-            star_note = (
-                "\nIf GFQL helps your work, star both "
-                "`graphistry/gfql <https://github.com/graphistry/gfql>`_ and "
-                "`graphistry/pygraphistry <https://github.com/graphistry/pygraphistry>`_, "
-                "where much of the GFQL core engine and active development live today.\n"
-            )
         source[0] = title + """
 
 .. image:: _static/gfql-mascot.png
    :alt: GFQL mascot
-   :width: 200px
-   :align: center
+   :width: 100px
+   :align: right
+
+""" + text + """
 
 .. toctree::
-   :maxdepth: 1
-   :caption: Python package
+   :hidden:
 
-   Standalone quickstart </quickstart>
    hop_bounds
-""" + star_note + "\n" + text
+"""
 
 
 def add_opengraph_meta(app, pagename, templatename, context, doctree):
