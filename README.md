@@ -10,7 +10,10 @@
 [![License](https://img.shields.io/badge/License-BSD--3--Clause-blue.svg)](https://github.com/graphistry/gfql/blob/main/LICENSE)
 
 **Run graph queries and algorithms directly on pandas, Polars and cuDF.**
-GFQL vectorizes Cypher and Python queries on CPU or GPU, from 20 edges to [nearly 2 billion](https://docs.gfql.org/en/latest/gfql/benchmark_graphframes.html).
+Query node and edge tables in Cypher or Python and get dataframes back. No graph database required.
+
+Start with 20 edges and run vectorized queries on CPU or GPU.
+A one-hop CPU query ran on a graph with [nearly 2 billion edges in seconds](https://docs.gfql.org/en/latest/gfql/benchmark_graphframes.html).
 
 [Quickstart](https://docs.gfql.org/en/latest/gfql/quickstart.html) ·
 [GFQL guide](https://docs.gfql.org/en/latest/gfql/about.html) ·
@@ -18,7 +21,7 @@ GFQL vectorizes Cypher and Python queries on CPU or GPU, from 20 edges to [nearl
 
 ## Install
 
-Run `pip install gfql` or `uv add gfql`. Local queries need no graph database or Graphistry account.
+Run `pip install gfql` or `uv add gfql`. Local queries need no Graphistry account.
 
 ## Quickstart
 
