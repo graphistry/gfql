@@ -122,7 +122,20 @@ def add_opengraph_meta(app, pagename, templatename, context, doctree):
     context["metatags"] = context.get("metatags", "") + og_tags
 
 
+def add_plausible(app, pagename, templatename, context, doctree):
+    # The root page immediately redirects to gfql/index. Count only the destination.
+    if pagename == "index":
+        return
+    app.add_js_file("https://plausible.io/js/pa-q8O0b1uKrB8ZWsYiRoW1d.js", loading_method="async")
+    app.add_js_file(None, body="""
+        window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+        plausible.init()
+    """)
+
+
 def setup(app):
+    if os.environ.get("READTHEDOCS") == "True" and os.environ.get("READTHEDOCS_VERSION_TYPE") in {"branch", "tag"}:
+        app.connect("html-page-context", add_plausible)
     app.connect("source-read", adapt_shared_pages)
     app.connect("missing-reference", external_reference)
     app.connect("html-page-context", add_opengraph_meta)
