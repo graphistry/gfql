@@ -15,7 +15,7 @@ Query node and edge tables in Cypher or Python and get dataframes back. No graph
 Start with 20 edges and run vectorized queries on CPU or GPU.
 A one-hop CPU query ran on a graph with [nearly 2 billion edges in seconds](https://docs.gfql.org/en/latest/gfql/benchmark_graphframes.html).
 
-[Quickstart](https://docs.gfql.org/en/latest/gfql/quickstart.html) ·
+[Explore a two-hop query](https://docs.gfql.org/en/latest/_static/gfql/try.html) · [Quickstart](https://docs.gfql.org/en/latest/gfql/quickstart.html) ·
 [GFQL guide](https://docs.gfql.org/en/latest/gfql/about.html) ·
 [Compare SQL, Cypher, and GFQL](https://docs.gfql.org/en/latest/gfql/translate.html)
 
