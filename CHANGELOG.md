@@ -11,6 +11,10 @@ and each release pairs with the matching `graphistry` version.
 ## [Development]
 <!-- Do Not Erase This Section - Used for tracking unreleased changes -->
 
+### Added
+
+- The README and docs link to an interactive graph that compares one-hop and two-hop Cypher results without an install.
+
 ## [0.63.4] - 2026-12-31
 
 ### Added
