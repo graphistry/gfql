@@ -9,13 +9,8 @@
 [![GFQL docs](https://img.shields.io/badge/docs-GFQL-blue.svg)](https://docs.gfql.org/en/latest/)
 [![License](https://img.shields.io/badge/License-BSD--3--Clause-blue.svg)](https://github.com/graphistry/gfql/blob/main/LICENSE)
 
-**Run graph queries and algorithms on dataframes from 20 edges to nearly 2 billion.**
-GFQL turns Cypher and Python queries into vectorized CPU or GPU operations
-on pandas, Polars and cuDF dataframes.
-
-In [single-machine benchmarks](https://docs.gfql.org/en/latest/gfql/benchmark_graphframes.html),
-a one-hop query on CPU took under a second on 117 million edges and a few seconds
-on 1.8 billion. GPU PageRank finished in seconds on the 117-million-edge graph.
+**Run graph queries and algorithms directly on pandas, Polars and cuDF.**
+GFQL vectorizes Cypher and Python queries on CPU or GPU, from 20 edges to [nearly 2 billion](https://docs.gfql.org/en/latest/gfql/benchmark_graphframes.html).
 
 [Quickstart](https://docs.gfql.org/en/latest/gfql/quickstart.html) ·
 [GFQL guide](https://docs.gfql.org/en/latest/gfql/about.html) ·
