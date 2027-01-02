@@ -2,16 +2,20 @@
 
 <img align="right" width="165" src="https://raw.githubusercontent.com/graphistry/pygraphistry/3788aea923973c8b41eda48c7340fbbe46cce9ec/docs/source/gfql/_static/gfql-mascot.png" alt="GFQL mascot">
 
+[![Graphistry Discord](https://img.shields.io/badge/Discord-Graphistry%20chat-5865F2.svg?logo=discord&logoColor=white)](https://discord.gg/JAnyW3JqCD)
 [![PyPI](https://img.shields.io/pypi/v/gfql.svg)](https://pypi.org/project/gfql/)
 [![Python](https://img.shields.io/pypi/pyversions/gfql.svg)](https://pypi.org/project/gfql/)
 [![CI](https://github.com/graphistry/gfql/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/graphistry/gfql/actions/workflows/ci.yml?query=branch%3Amain)
 [![GFQL docs](https://img.shields.io/badge/docs-GFQL-blue.svg)](https://docs.gfql.org/en/latest/)
 [![License](https://img.shields.io/badge/License-BSD--3--Clause-blue.svg)](https://github.com/graphistry/gfql/blob/main/LICENSE)
-[![Graphistry Discord](https://img.shields.io/badge/Discord-Graphistry%20chat-5865F2.svg?logo=discord&logoColor=white)](https://discord.gg/JAnyW3JqCD)
 
-**Query graphs directly in pandas, Polars, and cuDF.** Start with two dataframes,
-one for nodes and one for edges. Run Cypher or Python graph traversals, then pass
-the result frames straight to your next dataframe operation.
+**Run graph queries and algorithms on dataframes from 20 edges to nearly 2 billion.**
+GFQL turns Cypher and Python queries into vectorized CPU or GPU operations
+on pandas, Polars and cuDF dataframes.
+
+In [single-machine benchmarks](https://docs.gfql.org/en/latest/gfql/benchmark_graphframes.html),
+a one-hop query on CPU took under a second on 117 million edges and a few seconds
+on 1.8 billion. GPU PageRank finished in seconds on the 117-million-edge graph.
 
 [Quickstart](https://docs.gfql.org/en/latest/gfql/quickstart.html) ·
 [GFQL guide](https://docs.gfql.org/en/latest/gfql/about.html) ·
